@@ -163,7 +163,7 @@ export default function LoginPage() {
         <div className="relative hidden overflow-hidden bg-slate-950 p-10 text-white lg:flex lg:flex-col lg:justify-between">
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(0,180,255,0.35),transparent_30%),radial-gradient(circle_at_bottom_right,rgba(139,92,246,0.35),transparent_32%)]" />
           <div className="relative">
-            <Image src="/logo.png" alt="TechStore" width={72} height={72} className="rounded-2xl" />
+            <Image src="/logo.png" alt="TechStore" width={128} height={128} className="rounded-3xl shadow-2xl shadow-brand-500/20" />
             <h2 className="mt-8 text-3xl font-bold">Secure access for premium shopping</h2>
             <p className="mt-3 max-w-sm leading-7 text-white/70">
               Every signup and login is protected with a time-limited email verification code.
@@ -184,6 +184,9 @@ export default function LoginPage() {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -12 }}
               >
+                <div className="mb-6 flex justify-center lg:hidden">
+                  <Image src="/logo.png" alt="TechStore" width={96} height={96} className="rounded-2xl shadow-lg" />
+                </div>
                 <div className="mb-8 flex rounded-2xl bg-slate-100 p-1 dark:bg-slate-800">
                   {(["login", "register"] as Tab[]).map((t) => (
                     <button
