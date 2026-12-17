@@ -14,7 +14,7 @@ import {
 } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { parseImages } from "@/lib/utils";
-import { isVerifiedProductPhoto, productPhoto } from "@/lib/product-photos";
+import { isRealProductPhoto, productPhoto } from "@/lib/product-photos";
 import ProductCard from "@/components/products/ProductCard";
 import ProductGrid from "@/components/products/ProductGrid";
 import { Product, Category } from "@/types";
@@ -64,7 +64,7 @@ async function getHomeData() {
     });
 
     const all = products.map(serialize);
-    const hasPhoto = (p: Product) => Number(isVerifiedProductPhoto(productPhoto(p.slug, p.images[0])));
+    const hasPhoto = (p: Product) => Number(isRealProductPhoto(productPhoto(p.slug, p.images[0])));
     const discount = (p: Product) => (p.compareAt ? (p.compareAt - p.price) / p.compareAt : 0);
 
     return {

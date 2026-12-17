@@ -30,13 +30,28 @@ const legacy = new Set([
 ]);
 const unavailable = "/images/product-photo-unavailable.svg";
 
+/** Drawn catalog art for products that have no licensed photo yet. */
+const art = new Set([
+  "google-pixel-9-pro-128gb", "macbook-pro-14-inch-m4-pro", "macbook-air-13-inch-m3", "dell-xps-15-oled",
+  "lenovo-legion-5-pro", "airpods-pro-2-usb-c", "sony-wh-1000xm5", "bose-quietcomfort-ultra",
+  "jbl-charge-5-portable-speaker", "samsung-galaxy-watch-7", "fitbit-charge-6", "playstation-5-slim-console",
+  "meta-quest-3-128gb", "logitech-mx-master-3s", "anker-737-power-bank", "belkin-3-in-1-magsafe-charger",
+  "sandisk-extreme-portable-ssd-1tb",
+]);
+
+/** True for a real product photograph, false for drawn art or the placeholder. */
+export function isRealProductPhoto(src: string): boolean {
+  return src !== unavailable && !src.startsWith("/images/products/art/");
+}
+
 export function isVerifiedProductPhoto(src: string): boolean {
   return src !== unavailable;
 }
 
 export function productPhoto(slug: string, src?: string): string {
   if (src && !legacy.has(src)) return src;
-  return Object.hasOwn(verified, slug) ? verified[slug] : unavailable;
+  if (Object.hasOwn(verified, slug)) return verified[slug];
+  return art.has(slug) ? `/images/products/art/${slug}.svg` : unavailable;
 }
 
 export function productGallery(slug: string, images: string[]): string[] {

@@ -3,16 +3,29 @@
 import { useState } from "react";
 import { cn } from "@/lib/utils";
 
-const colors = ["Titanium", "Black", "Silver", "Blue"];
-const storage = ["128GB", "256GB", "512GB"];
+const colorsByCategory: Record<string, string[]> = {
+  smartphones: ["Titanium", "Black", "Silver", "Blue"],
+  laptops: ["Space Black", "Silver"],
+  audio: ["Black", "Silver", "Blue"],
+  wearables: ["Black", "Silver", "Orange"],
+};
+const storageByCategory: Record<string, string[]> = {
+  smartphones: ["128GB", "256GB", "512GB"],
+  laptops: ["512GB", "1TB", "2TB"],
+};
 
-export default function ProductOptions() {
+/** Display-only choices that fit the product's category; categories without choices render nothing. */
+export default function ProductOptions({ category }: { category?: string }) {
+  const colors = colorsByCategory[category ?? ""] ?? [];
+  const storage = storageByCategory[category ?? ""] ?? [];
   const [selectedColor, setSelectedColor] = useState(colors[0]);
-  const [selectedStorage, setSelectedStorage] = useState(storage[1]);
+  const [selectedStorage, setSelectedStorage] = useState(storage[Math.min(1, storage.length - 1)]);
+
+  if (!colors.length && !storage.length) return null;
 
   return (
     <div className="mb-6 space-y-5">
-      <div>
+      {colors.length > 0 && <div>
         <p className="mb-2 text-sm font-semibold text-slate-900 dark:text-white">Color</p>
         <div className="flex flex-wrap gap-2">
           {colors.map((color) => (
@@ -31,8 +44,8 @@ export default function ProductOptions() {
             </button>
           ))}
         </div>
-      </div>
-      <div>
+      </div>}
+      {storage.length > 0 && <div>
         <p className="mb-2 text-sm font-semibold text-slate-900 dark:text-white">Storage</p>
         <div className="grid grid-cols-3 gap-2">
           {storage.map((size) => (
@@ -51,7 +64,7 @@ export default function ProductOptions() {
             </button>
           ))}
         </div>
-      </div>
+      </div>}
     </div>
   );
 }

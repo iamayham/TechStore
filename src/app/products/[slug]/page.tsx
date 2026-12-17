@@ -136,7 +136,7 @@ export default async function ProductDetailPage({ params }: PageProps) {
           <ProductPricing price={product.price} compareAt={product.compareAt} />
           {discount > 0 && <p className="mb-3 text-xs font-semibold text-rose-700 dark:text-rose-300">{discount}% below the listed price</p>}
           <p className="mb-6 leading-relaxed text-slate-600 dark:text-slate-400">{product.description}</p>
-          <ProductOptions />
+          <ProductOptions category={product.category?.slug} />
           <div className="mb-6 flex items-center gap-2 text-sm">
             <Package className="h-4 w-4 text-slate-400" />
             <span className={product.stock > 0 ? "text-green-600" : "text-red-500"}>
