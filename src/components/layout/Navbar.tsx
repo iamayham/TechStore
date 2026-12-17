@@ -80,7 +80,7 @@ export default function Navbar() {
     >
       <nav className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
         <Link href="/" className="flex items-center gap-2">
-          <Image src="/logo.png" alt="TechStore" width={260} height={74} className="h-11 w-auto sm:h-12" priority />
+          <Image src="/logo.png" alt="TechStore" width={361} height={121} className="h-10 w-auto sm:h-11" priority />
         </Link>
 
         <div className="hidden items-center gap-1 rounded-full border border-slate-200/70 bg-white/60 p-1 shadow-sm dark:border-slate-800 dark:bg-slate-900/60 md:flex">

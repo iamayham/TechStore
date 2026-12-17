@@ -132,7 +132,7 @@ export default async function HomePage() {
             </div>
             <dl className="mt-10 grid max-w-md grid-cols-3 gap-4 text-sm">
               {[
-                { icon: Truck, label: "Free shipping", value: "Over $50" },
+                { icon: Truck, label: "Free shipping", value: "On bigger orders" },
                 { icon: ShieldCheck, label: "Sign-in", value: "Email codes" },
                 { icon: Heart, label: "Wishlist", value: "Saved for later" },
               ].map(({ icon: Icon, label, value }) => (

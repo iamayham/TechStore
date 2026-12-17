@@ -29,14 +29,14 @@ export default function Footer() {
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
         <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
           <div className="lg:col-span-2">
-            <Image src="/logo.png" alt="TechStore" width={180} height={120} className="mb-4 h-12 w-auto" />
+            <Image src="/logo.png" alt="TechStore" width={361} height={121} className="mb-4 h-10 w-auto" />
             <p className="max-w-sm text-sm leading-6 text-slate-600 dark:text-slate-400">
               TechStore is a portfolio project: a full-stack store built with Next.js, Prisma and MySQL. Products and orders here are
               sample data, so nothing is charged or shipped.
             </p>
             <div className="mt-5 flex flex-wrap gap-2">
               <a
-                href="https://github.com/iamayham/techstore"
+                href="https://github.com/iamayham/TechStore"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-sm font-medium text-slate-700 transition hover:border-brand-400 hover:text-brand-600 dark:border-slate-700 dark:text-slate-300"
