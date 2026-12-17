@@ -3,12 +3,8 @@ import Image from "next/image";
 import {
   ArrowRight,
   BadgePercent,
-  Heart,
   LayoutDashboard,
-  ShieldCheck,
   ShoppingBag,
-  Sparkles,
-  Truck,
 } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { parseImages } from "@/lib/utils";
@@ -60,7 +56,6 @@ async function getHomeData() {
         .sort((a, b) => discount(b) - discount(a))
         .slice(0, 4),
       heroPicks: all.filter((p) => p.featured && p.images[0]).slice(0, 3),
-      productCount: all.length,
       categories: categories.map(
         (c): Category => ({
           ...c,
@@ -70,7 +65,7 @@ async function getHomeData() {
       ),
     };
   } catch {
-    return { featured: [], bestSellers: [], deals: [], heroPicks: [], productCount: 0, categories: [] };
+    return { featured: [], bestSellers: [], deals: [], heroPicks: [], categories: [] };
   }
 }
 
@@ -95,54 +90,36 @@ function SectionHeader({ eyebrow, title, href, linkLabel }: { eyebrow: string; t
 }
 
 export default async function HomePage() {
-  const { featured, bestSellers, deals, heroPicks, productCount, categories } = await getHomeData();
+  const { featured, bestSellers, deals, heroPicks, categories } = await getHomeData();
   const [mainPick, ...sidePicks] = heroPicks;
 
   return (
     <>
       {/* Hero */}
-      <section className="relative overflow-hidden">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_15%_0%,rgba(99,102,241,0.18),transparent_40%),radial-gradient(circle_at_90%_10%,rgba(249,115,22,0.12),transparent_35%)]" />
-        <div className="relative mx-auto grid max-w-7xl items-center gap-10 px-4 pt-8 pb-12 sm:px-6 sm:pt-14 lg:grid-cols-[1.05fr_1fr] lg:gap-14 lg:px-8 lg:pb-20">
+      <section className="border-b border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-950">
+        <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 pt-8 pb-12 sm:px-6 sm:pt-14 lg:grid-cols-[1.05fr_1fr] lg:gap-14 lg:px-8 lg:pb-20">
           <div>
-            <span className="inline-flex items-center gap-2 rounded-full border border-brand-200 bg-white px-3 py-1 text-xs font-semibold text-brand-700 shadow-sm dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-300">
-              <Sparkles className="h-3.5 w-3.5" />
-              {productCount > 0 ? `${productCount} products across ${categories.length} categories` : "Phones, laptops, audio and more"}
-            </span>
-            <h1 className="mt-5 text-4xl font-extrabold tracking-tight text-slate-900 sm:text-5xl lg:text-6xl dark:text-white">
-              Upgrade your setup <span className="gradient-text">without the guesswork.</span>
+            <h1 className="max-w-xl text-4xl font-bold tracking-tight text-slate-900 sm:text-5xl lg:text-6xl dark:text-white">
+              Phones, laptops and more
             </h1>
-            <p className="mt-5 max-w-xl text-base leading-7 text-slate-600 sm:text-lg dark:text-slate-300">
-              Compare the latest phones, laptops, audio and gaming gear with clear specs and prices, then check out in a few taps.
+            <p className="mt-4 max-w-md text-base leading-7 text-slate-600 sm:text-lg dark:text-slate-300">
+              Compare specs and prices across phones, computers, audio and gaming gear.
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <Link
                 href="/products"
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-brand-600 px-6 py-3.5 text-sm font-semibold text-white shadow-lg shadow-brand-600/25 transition hover:-translate-y-0.5 hover:bg-brand-700"
+                className="inline-flex items-center justify-center gap-2 rounded-lg bg-brand-600 px-6 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-brand-700"
               >
                 Shop all products
                 <ArrowRight className="h-4 w-4" />
               </Link>
               <Link
                 href="#try-demo"
-                className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-6 py-3.5 text-sm font-semibold text-slate-800 shadow-sm transition hover:-translate-y-0.5 hover:border-brand-300 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
+                className="inline-flex items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-6 py-3.5 text-sm font-semibold text-slate-800 transition-colors hover:border-slate-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
               >
                 Try the live demo
               </Link>
             </div>
-            <dl className="mt-10 grid max-w-md grid-cols-3 gap-4 text-sm">
-              {[
-                { icon: Truck, label: "Free shipping", value: "On bigger orders" },
-                { icon: ShieldCheck, label: "Sign-in", value: "Email codes" },
-                { icon: Heart, label: "Wishlist", value: "Saved for later" },
-              ].map(({ icon: Icon, label, value }) => (
-                <div key={label}>
-                  <Icon className="h-5 w-5 text-brand-600 dark:text-brand-400" />
-                  <dt className="mt-2 font-semibold text-slate-900 dark:text-white">{label}</dt>
-                  <dd className="text-slate-500">{value}</dd>
-                </div>
-              ))}
-            </dl>
           </div>
 
           {mainPick ? (
