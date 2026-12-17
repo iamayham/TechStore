@@ -1,52 +1,57 @@
 # TechStore
 
-A modern full-stack e-commerce platform built with Next.js 15, Tailwind CSS, Prisma, and MySQL.
+TechStore is a full-stack electronics storefront built as a portfolio project. Browse the catalog, open a product page, build a cart, and explore how the store is managed. The catalog and orders are sample data; nothing is charged or shipped.
 
-## Quick Start (How to Run)
+## Try the demo
 
-### 1. Install Dependencies
+Open the [Vercel demo](https://tech-store-ayham-kalsams-projects.vercel.app) (Vercel project access required for now), then choose a role on the home page or the sign-in page:
+
+- **Try as shopper:** browse the catalog and try the cart, demo checkout, and order history.
+- **Try as admin:** view the dashboard, catalog, and sample orders. The admin demo cannot save changes and sees only demo customers and orders.
+
+## Screenshots
+
+![TechStore storefront on desktop](docs/screenshots/home-desktop.png)
+
+[Dark theme](docs/screenshots/home-dark.png) · [Product detail](docs/screenshots/product-desktop.png) · [Read-only admin dashboard](docs/screenshots/admin-desktop.png)
+
+## Features
+
+- Searchable catalog with categories, filters, product details, and a wishlist.
+- Cart, simulated checkout, and order history.
+- Admin dashboard for products, categories, and orders, with a separate read-only demo role.
+- Responsive layout, light and dark themes, and display currency selection.
+- Email-code sign-in via Brevo when configured.
+
+## Tech stack
+
+Next.js 15 (App Router), React 19, TypeScript, Tailwind CSS 4, Zustand, Prisma 6, and MySQL. Demo sessions use a JWT in an HTTP-only cookie. The hosted demo uses Vercel and an isolated MySQL-compatible TiDB database.
+
+## Run locally
+
+Use Node.js 22 and an empty local MySQL database. Docker Compose can start the included database.
+
 ```bash
-npm install
-```
-
-### 2. Configure Environment Variables
-Create a `.env` file in the root directory:
-```env
-DATABASE_URL="mysql://user:password@localhost:3306/techstore"
-JWT_SECRET="your-super-secret-jwt-key"
-NEXT_PUBLIC_APP_URL="http://localhost:3000"
-```
-
-### 3. Start the Database (MySQL)
-Make sure **Docker Desktop** is open and running, then start the MySQL container:
-```bash
+npm ci
+cp .env.example .env
 npm run db:up
-```
-If you are running the project for the first time, initialize the database tables and load the sample products:
-```bash
+# Set DATABASE_URL and JWT_SECRET in .env before running db:setup.
 npm run db:setup
-```
-
-### 4. Run the Development Server
-```bash
 npm run dev
 ```
-Open **[http://localhost:3000](http://localhost:3000)** in your web browser.
 
----
+Open [localhost:3000](http://localhost:3000).
 
-## Demo Accounts
+| Variable | Purpose |
+| --- | --- |
+| `DATABASE_URL` | Connection string for the local MySQL database. |
+| `JWT_SECRET` | A strong, randomly generated string for session signing. |
+| `NEXT_PUBLIC_APP_URL` | The app URL, e.g. `http://localhost:3000` locally. |
+| `BREVO_API_KEY`, `BREVO_SENDER_EMAIL`, `BREVO_SENDER_NAME` | Optional; required only for real email sign-in codes. |
+| `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD` | Optional; creates a non-demo admin during initial seeding. |
 
-| Role  | Email                 | Password  |
-|-------|-----------------------|-----------|
-| Admin | admin@techstore.com   | admin123  |
-| User  | user@techstore.com    | user123   |
+No fixed admin password is seeded. Do not commit `.env` or reuse demo settings with real customer data.
 
-## Useful Commands
+[Image credits](public/image-credits.txt).
 
-| Command | Description |
-|---------|-------------|
-| `npm run dev` | Start the Next.js development server |
-| `npm run db:up` | Spin up the MySQL Docker container |
-| `npm run db:setup` | Create tables and seed sample data |
-| `npm run db:studio` | Open Prisma Studio database viewer |
+Built by [Ayham Kalsam](https://ayhamdev.com).
