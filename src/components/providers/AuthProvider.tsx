@@ -10,6 +10,7 @@ interface AuthContextType {
   login: (email: string, password: string) => Promise<OtpStartResponse>;
   register: (name: string, email: string, password: string) => Promise<OtpStartResponse>;
   verifyOtp: (email: string, code: string, purpose: "LOGIN" | "REGISTER") => Promise<User>;
+  startDemo: (role: "shopper" | "admin") => Promise<User>;
   logout: () => Promise<void>;
   refresh: () => Promise<void>;
 }
@@ -65,13 +66,22 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return data.user;
   };
 
+  const startDemo = async (role: "shopper" | "admin") => {
+    const data = await api<{ user: User }>("/api/auth/demo", {
+      method: "POST",
+      body: JSON.stringify({ role }),
+    });
+    setUser(data.user);
+    return data.user;
+  };
+
   const logout = async () => {
     await api("/api/auth/logout", { method: "POST" });
     setUser(null);
   };
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, register, verifyOtp, logout, refresh }}>
+    <AuthContext.Provider value={{ user, loading, login, register, verifyOtp, startDemo, logout, refresh }}>
       {children}
     </AuthContext.Provider>
   );

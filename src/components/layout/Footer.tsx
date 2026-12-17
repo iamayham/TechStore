@@ -1,58 +1,68 @@
 import Link from "next/link";
 import Image from "next/image";
-import { Facebook, Twitter, Instagram, Youtube } from "lucide-react";
+import { Github, Globe } from "lucide-react";
 
-const footerLinks = {
-  shop: [
-    { label: "All Products", href: "/products" },
-    { label: "Categories", href: "/categories" },
-    { label: "Best Sellers", href: "/products?bestSeller=true" },
-    { label: "Featured", href: "/products?featured=true" },
-  ],
-  support: [
-    { label: "Contact Us", href: "#" },
-    { label: "FAQs", href: "#" },
-    { label: "Shipping", href: "#" },
-    { label: "Returns", href: "#" },
-  ],
-  company: [
-    { label: "About Us", href: "#" },
-    { label: "Careers", href: "#" },
-    { label: "Blog", href: "#" },
-    { label: "Press", href: "#" },
-  ],
-};
+const footerLinks = [
+  {
+    title: "Shop",
+    links: [
+      { label: "All products", href: "/products" },
+      { label: "Categories", href: "/categories" },
+      { label: "Best sellers", href: "/products?bestSeller=true" },
+      { label: "Featured", href: "/products?featured=true" },
+    ],
+  },
+  {
+    title: "Account",
+    links: [
+      { label: "Sign in", href: "/login" },
+      { label: "Your cart", href: "/cart" },
+      { label: "Your profile and orders", href: "/profile" },
+      { label: "Try the demo", href: "/#try-demo" },
+    ],
+  },
+];
 
 export default function Footer() {
   return (
-    <footer className="border-t border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-900/50">
+    <footer className="border-t border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900/60">
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-        <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-5">
+        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
           <div className="lg:col-span-2">
-            <Image src="/logo.png" alt="TechStore" width={140} height={40} className="mb-4 h-8 w-auto" />
-            <p className="mb-4 max-w-xs text-sm text-slate-600 dark:text-slate-400">
-              Your premium destination for the latest tech products and gadgets. Quality you can trust.
+            <Image src="/logo.png" alt="TechStore" width={180} height={120} className="mb-4 h-12 w-auto" />
+            <p className="max-w-sm text-sm leading-6 text-slate-600 dark:text-slate-400">
+              TechStore is a portfolio project: a full-stack store built with Next.js, Prisma and MySQL. Products and orders here are
+              sample data, so nothing is charged or shipped.
             </p>
-            <div className="flex gap-3">
-              {[Facebook, Twitter, Instagram, Youtube].map((Icon, i) => (
-                <a
-                  key={i}
-                  href="#"
-                  className="rounded-lg bg-slate-200 p-2 text-slate-600 transition-colors hover:bg-brand-500 hover:text-white dark:bg-slate-800 dark:text-slate-400 dark:hover:bg-brand-500"
-                >
-                  <Icon className="h-4 w-4" />
-                </a>
-              ))}
+            <div className="mt-5 flex flex-wrap gap-2">
+              <a
+                href="https://github.com/iamayham/techstore"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-sm font-medium text-slate-700 transition hover:border-brand-400 hover:text-brand-600 dark:border-slate-700 dark:text-slate-300"
+              >
+                <Github className="h-4 w-4" />
+                Source code
+              </a>
+              <a
+                href="https://ayhamdev.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-sm font-medium text-slate-700 transition hover:border-brand-400 hover:text-brand-600 dark:border-slate-700 dark:text-slate-300"
+              >
+                <Globe className="h-4 w-4" />
+                ayhamdev.com
+              </a>
             </div>
           </div>
 
-          {Object.entries(footerLinks).map(([title, links]) => (
-            <div key={title}>
-              <h3 className="mb-3 text-sm font-semibold capitalize text-slate-900 dark:text-white">{title}</h3>
+          {footerLinks.map((group) => (
+            <div key={group.title}>
+              <h3 className="mb-3 text-sm font-semibold text-slate-900 dark:text-white">{group.title}</h3>
               <ul className="space-y-2">
-                {links.map((link) => (
-                  <li key={`${title}-${link.label}`}>
-                    <Link href={link.href} className="text-sm text-slate-600 transition-colors hover:text-brand-500 dark:text-slate-400">
+                {group.links.map((link) => (
+                  <li key={link.label}>
+                    <Link href={link.href} className="text-sm text-slate-600 transition-colors hover:text-brand-600 dark:text-slate-400">
                       {link.label}
                     </Link>
                   </li>
@@ -62,12 +72,14 @@ export default function Footer() {
           ))}
         </div>
 
-        <div className="mt-10 flex flex-col items-center justify-between gap-4 border-t border-slate-200 pt-8 sm:flex-row dark:border-slate-800">
-          <p className="text-sm text-slate-500">&copy; {new Date().getFullYear()} TechStore. All rights reserved.</p>
-          <div className="flex gap-6 text-sm text-slate-500">
-            <Link href="#" className="hover:text-brand-500">Privacy Policy</Link>
-            <Link href="#" className="hover:text-brand-500">Terms of Service</Link>
-          </div>
+        <div className="mt-10 flex flex-col gap-2 border-t border-slate-200 pt-6 text-sm text-slate-500 sm:flex-row sm:items-center sm:justify-between dark:border-slate-800">
+          <p>&copy; {new Date().getFullYear()} TechStore demo</p>
+          <p>
+            Built by{" "}
+            <a href="https://ayhamdev.com" target="_blank" rel="noopener noreferrer" className="font-medium text-slate-700 hover:text-brand-600 dark:text-slate-300">
+              Ayham Kalsam
+            </a>
+          </p>
         </div>
       </div>
     </footer>

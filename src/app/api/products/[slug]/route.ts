@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { parseImages, slugify } from "@/lib/utils";
-import { requireAdmin } from "@/lib/auth";
+import { requireAdminWrite, authErrorStatus } from "@/lib/auth";
 import { Prisma } from "@prisma/client";
 
 function serializeProduct(product: {
@@ -58,7 +58,7 @@ export async function PUT(
   { params }: { params: Promise<{ slug: string }> }
 ) {
   try {
-    await requireAdmin();
+    await requireAdminWrite();
     const { slug } = await params;
     const body = await req.json();
 
@@ -82,7 +82,7 @@ export async function PUT(
     return NextResponse.json({ product: serializeProduct(product) });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Failed to update product";
-    return NextResponse.json({ error: message }, { status: 500 });
+    return NextResponse.json({ error: message }, { status: authErrorStatus(message) });
   }
 }
 
@@ -91,12 +91,12 @@ export async function DELETE(
   { params }: { params: Promise<{ slug: string }> }
 ) {
   try {
-    await requireAdmin();
+    await requireAdminWrite();
     const { slug } = await params;
     await prisma.product.delete({ where: { slug } });
     return NextResponse.json({ success: true });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Failed to delete product";
-    return NextResponse.json({ error: message }, { status: 500 });
+    return NextResponse.json({ error: message }, { status: authErrorStatus(message) });
   }
 }

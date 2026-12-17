@@ -1,38 +1,39 @@
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowRight, Mail, Shield, Star, Truck, Zap } from "lucide-react";
+import {
+  ArrowRight,
+  BadgePercent,
+  Heart,
+  LayoutDashboard,
+  ShieldCheck,
+  ShoppingBag,
+  Sparkles,
+  Truck,
+} from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { parseImages } from "@/lib/utils";
 import ProductCard from "@/components/products/ProductCard";
 import ProductGrid from "@/components/products/ProductGrid";
 import { Product, Category } from "@/types";
-import FlashSaleBanner from "@/components/home/FlashSaleBanner";
-import AnimatedStats from "@/components/home/AnimatedStats";
-import TrustedBrands from "@/components/home/TrustedBrands";
 import RecentlyViewedProducts from "@/components/products/RecentlyViewedProducts";
+import Price from "@/components/ui/Price";
+
+export const dynamic = "force-dynamic";
 
 async function getHomeData() {
   try {
-    const [featured, bestSellers, categories] = await Promise.all([
+    const [products, categories] = await Promise.all([
       prisma.product.findMany({
-        where: { featured: true },
-        take: 4,
         include: { category: true },
         orderBy: { rating: "desc" },
       }),
-      prisma.product.findMany({
-        where: { bestSeller: true },
-        take: 4,
-        include: { category: true },
-        orderBy: { reviewCount: "desc" },
-      }),
       prisma.category.findMany({
-        take: 6,
         include: { _count: { select: { products: true } } },
+        orderBy: { name: "asc" },
       }),
     ]);
 
-    const serialize = (p: typeof featured[0]): Product => ({
+    const serialize = (p: (typeof products)[0]): Product => ({
       ...p,
       price: Number(p.price),
       compareAt: p.compareAt ? Number(p.compareAt) : null,
@@ -45,154 +46,193 @@ async function getHomeData() {
         : undefined,
     });
 
+    const all = products.map(serialize);
+    const discount = (p: Product) => (p.compareAt ? (p.compareAt - p.price) / p.compareAt : 0);
+
     return {
-      featured: featured.map(serialize),
-      bestSellers: bestSellers.map(serialize),
-      categories: categories.map((c): Category => ({
-        ...c,
-        createdAt: c.createdAt.toISOString(),
-        updatedAt: c.updatedAt.toISOString(),
-      })),
+      featured: all.filter((p) => p.featured).slice(0, 8),
+      bestSellers: all
+        .filter((p) => p.bestSeller)
+        .sort((a, b) => b.reviewCount - a.reviewCount)
+        .slice(0, 8),
+      deals: all
+        .filter((p) => discount(p) > 0)
+        .sort((a, b) => discount(b) - discount(a))
+        .slice(0, 4),
+      heroPicks: all.filter((p) => p.featured && p.images[0]).slice(0, 3),
+      productCount: all.length,
+      categories: categories.map(
+        (c): Category => ({
+          ...c,
+          createdAt: c.createdAt.toISOString(),
+          updatedAt: c.updatedAt.toISOString(),
+        })
+      ),
     };
   } catch {
-    return { featured: [], bestSellers: [], categories: [] };
+    return { featured: [], bestSellers: [], deals: [], heroPicks: [], productCount: 0, categories: [] };
   }
 }
 
+function SectionHeader({ eyebrow, title, href, linkLabel }: { eyebrow: string; title: string; href?: string; linkLabel?: string }) {
+  return (
+    <div className="mb-6 flex items-end justify-between gap-4 sm:mb-8">
+      <div>
+        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-brand-600 dark:text-brand-400">{eyebrow}</p>
+        <h2 className="mt-1.5 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl dark:text-white">{title}</h2>
+      </div>
+      {href && (
+        <Link
+          href={href}
+          className="inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-brand-600 hover:text-brand-700 dark:text-brand-400"
+        >
+          {linkLabel || "View all"}
+          <ArrowRight className="h-4 w-4" />
+        </Link>
+      )}
+    </div>
+  );
+}
+
 export default async function HomePage() {
-  const { featured, bestSellers, categories } = await getHomeData();
+  const { featured, bestSellers, deals, heroPicks, productCount, categories } = await getHomeData();
+  const [mainPick, ...sidePicks] = heroPicks;
 
   return (
     <>
-      <FlashSaleBanner />
-
       {/* Hero */}
       <section className="relative overflow-hidden">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(0,180,255,0.16),transparent_34%),radial-gradient(circle_at_top_right,rgba(139,92,246,0.16),transparent_30%)]" />
-        <div className="absolute inset-0 tech-grid opacity-70" />
-        <div className="relative mx-auto max-w-7xl px-4 py-20 sm:px-6 sm:py-28 lg:px-8">
-          <div className="grid items-center gap-12 lg:grid-cols-2">
-            <div>
-              <span className="mb-4 inline-flex items-center gap-2 rounded-full border border-brand-500/20 bg-brand-500/10 px-4 py-1.5 text-sm font-medium text-brand-600 dark:text-brand-300">
-                <span className="h-2 w-2 rounded-full bg-brand-500 shadow-[0_0_16px_rgba(0,180,255,0.9)]" />
-                New Arrivals 2026
-              </span>
-              <h1 className="mb-6 max-w-3xl text-4xl font-bold tracking-tight text-slate-900 sm:text-5xl lg:text-6xl dark:text-white">
-                The Future of{" "}
-                <span className="gradient-text">Tech</span> is Here
-              </h1>
-              <p className="mb-8 max-w-lg text-lg text-slate-600 dark:text-slate-400">
-                Discover premium gadgets and cutting-edge technology. Shop the latest smartphones, laptops, and accessories.
-              </p>
-              <div className="flex flex-wrap gap-4">
-                <Link
-                  href="/products"
-                  className="inline-flex items-center gap-2 rounded-2xl gradient-bg px-8 py-3.5 text-sm font-semibold text-white shadow-xl shadow-brand-500/25 transition hover:-translate-y-0.5 hover:shadow-brand-500/35"
-                >
-                  Shop Now
-                  <ArrowRight className="h-4 w-4" />
-                </Link>
-                <Link
-                  href="/categories"
-                  className="inline-flex items-center gap-2 rounded-2xl border border-slate-200 bg-white/70 px-8 py-3.5 text-sm font-semibold shadow-sm backdrop-blur transition hover:-translate-y-0.5 hover:border-brand-500 hover:text-brand-500 dark:border-slate-700 dark:bg-slate-900/70"
-                >
-                  Browse Categories
-                </Link>
-              </div>
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_15%_0%,rgba(99,102,241,0.18),transparent_40%),radial-gradient(circle_at_90%_10%,rgba(249,115,22,0.12),transparent_35%)]" />
+        <div className="relative mx-auto grid max-w-7xl items-center gap-10 px-4 pt-8 pb-12 sm:px-6 sm:pt-14 lg:grid-cols-[1.05fr_1fr] lg:gap-14 lg:px-8 lg:pb-20">
+          <div>
+            <span className="inline-flex items-center gap-2 rounded-full border border-brand-200 bg-white px-3 py-1 text-xs font-semibold text-brand-700 shadow-sm dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-300">
+              <Sparkles className="h-3.5 w-3.5" />
+              {productCount > 0 ? `${productCount} products across ${categories.length} categories` : "Phones, laptops, audio and more"}
+            </span>
+            <h1 className="mt-5 text-4xl font-extrabold tracking-tight text-slate-900 sm:text-5xl lg:text-6xl dark:text-white">
+              Upgrade your setup <span className="gradient-text">without the guesswork.</span>
+            </h1>
+            <p className="mt-5 max-w-xl text-base leading-7 text-slate-600 sm:text-lg dark:text-slate-300">
+              Compare the latest phones, laptops, audio and gaming gear with clear specs and prices, then check out in a few taps.
+            </p>
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+              <Link
+                href="/products"
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-brand-600 px-6 py-3.5 text-sm font-semibold text-white shadow-lg shadow-brand-600/25 transition hover:-translate-y-0.5 hover:bg-brand-700"
+              >
+                Shop all products
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+              <Link
+                href="#try-demo"
+                className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-6 py-3.5 text-sm font-semibold text-slate-800 shadow-sm transition hover:-translate-y-0.5 hover:border-brand-300 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
+              >
+                Try the live demo
+              </Link>
             </div>
-            <div className="relative hidden lg:block">
-              <div className="absolute -inset-4 rounded-3xl bg-gradient-to-r from-brand-500/20 to-accent-700/20 blur-3xl" />
+            <dl className="mt-10 grid max-w-md grid-cols-3 gap-4 text-sm">
+              {[
+                { icon: Truck, label: "Free shipping", value: "Over $50" },
+                { icon: ShieldCheck, label: "Sign-in", value: "Email codes" },
+                { icon: Heart, label: "Wishlist", value: "Saved for later" },
+              ].map(({ icon: Icon, label, value }) => (
+                <div key={label}>
+                  <Icon className="h-5 w-5 text-brand-600 dark:text-brand-400" />
+                  <dt className="mt-2 font-semibold text-slate-900 dark:text-white">{label}</dt>
+                  <dd className="text-slate-500">{value}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+
+          {mainPick ? (
+            <div className="grid grid-cols-2 gap-3 sm:gap-4">
+              <Link
+                href={`/products/${mainPick.slug}`}
+                className="group relative col-span-2 overflow-hidden rounded-3xl bg-slate-900 sm:col-span-1 sm:row-span-2"
+              >
+                <div className="relative aspect-[4/3] sm:aspect-auto sm:h-full sm:min-h-[420px]">
+                  <Image
+                    src={mainPick.images[0]}
+                    alt={mainPick.name}
+                    fill
+                    priority
+                    sizes="(max-width: 640px) 100vw, 40vw"
+                    className="object-cover opacity-90 transition duration-500 group-hover:scale-105"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/10 to-transparent" />
+                  <div className="absolute inset-x-0 bottom-0 p-5 text-white">
+                    <p className="text-xs font-semibold uppercase tracking-wider text-brand-200">Top pick</p>
+                    <p className="mt-1 text-lg font-bold leading-snug">{mainPick.name}</p>
+                    <Price
+                      amount={mainPick.price}
+                      compareAt={mainPick.compareAt}
+                      className="mt-1 text-base font-semibold text-white"
+                      compareClassName="text-sm text-white/60"
+                    />
+                  </div>
+                </div>
+              </Link>
+              {sidePicks.map((p) => (
+                <Link
+                  key={p.id}
+                  href={`/products/${p.slug}`}
+                  className="group relative overflow-hidden rounded-3xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900"
+                >
+                  <div className="relative aspect-square">
+                    <Image
+                      src={p.images[0]}
+                      alt={p.name}
+                      fill
+                      sizes="(max-width: 640px) 50vw, 20vw"
+                      className="object-cover transition duration-500 group-hover:scale-105"
+                    />
+                  </div>
+                  <div className="p-3">
+                    <p className="line-clamp-1 text-sm font-semibold text-slate-900 dark:text-white">{p.name}</p>
+                    <Price amount={p.price} className="text-sm font-bold text-brand-600 dark:text-brand-400" />
+                  </div>
+                </Link>
+              ))}
+            </div>
+          ) : (
+            <div className="relative aspect-[4/3] overflow-hidden rounded-3xl">
               <Image
-                src="https://images.unsplash.com/photo-1498049794561-7780e7231661?w=800"
-                alt="Tech products"
-                width={600}
-                height={500}
-                className="relative aspect-[6/5] rounded-3xl object-cover shadow-2xl shadow-slate-900/20"
+                src="https://images.unsplash.com/photo-1498049794561-7780e7231661?w=900"
+                alt="Laptop, phone and headphones on a desk"
+                fill
                 priority
+                sizes="(max-width: 1024px) 100vw, 45vw"
+                className="object-cover"
               />
             </div>
-          </div>
-        </div>
-      </section>
-
-      <AnimatedStats />
-      <TrustedBrands />
-
-      {/* Features */}
-      <section className="border-y border-slate-200 bg-slate-50/80 py-12 dark:border-slate-800 dark:bg-slate-900/50">
-        <div className="mx-auto grid max-w-7xl grid-cols-1 gap-6 px-4 sm:grid-cols-3 sm:px-6 lg:px-8">
-          {[
-            { icon: Truck, title: "Free Shipping", desc: "On eligible premium orders" },
-            { icon: Shield, title: "Secure Payment", desc: "100% protected checkout" },
-            { icon: Zap, title: "Fast Delivery", desc: "2-3 business days" },
-          ].map(({ icon: Icon, title, desc }) => (
-            <div key={title} className="flex items-center gap-4 rounded-3xl border border-slate-200/80 bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-xl hover:shadow-brand-500/10 dark:border-slate-800 dark:bg-slate-900">
-              <div className="flex h-12 w-12 items-center justify-center rounded-xl gradient-bg">
-                <Icon className="h-6 w-6 text-white" />
-              </div>
-              <div>
-                <h3 className="font-semibold text-slate-900 dark:text-white">{title}</h3>
-                <p className="text-sm text-slate-500">{desc}</p>
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* Why Choose Us */}
-      <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-        <div className="mb-8 max-w-2xl">
-          <p className="text-sm font-semibold uppercase tracking-[0.2em] text-brand-500">Why TechStore</p>
-          <h2 className="mt-2 text-2xl font-bold text-slate-900 sm:text-3xl dark:text-white">
-            Built for confident upgrades
-          </h2>
-        </div>
-        <div className="grid gap-4 md:grid-cols-3">
-          {[
-            ["Curated catalog", "Only sharp, useful tech products with clean specs and realistic pricing."],
-            ["Premium experience", "Smooth browsing, quick preview, wishlist, and cart flows tuned for modern shoppers."],
-            ["Reliable checkout", "Clear totals, protected account flow, and simple order management."],
-          ].map(([title, text]) => (
-            <div key={title} className="group rounded-3xl premium-surface p-6 transition hover:-translate-y-1">
-              <div className="mb-5 h-1.5 w-16 rounded-full gradient-bg transition-all group-hover:w-24" />
-              <h3 className="text-lg font-bold text-slate-900 dark:text-white">{title}</h3>
-              <p className="mt-3 leading-7 text-slate-600 dark:text-slate-300">{text}</p>
-            </div>
-          ))}
+          )}
         </div>
       </section>
 
       {/* Categories */}
       {categories.length > 0 && (
-        <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-          <div className="mb-8 flex items-end justify-between">
-            <div>
-              <h2 className="text-2xl font-bold text-slate-900 sm:text-3xl dark:text-white">Shop by Category</h2>
-              <p className="mt-1 text-slate-500">Find exactly what you need</p>
-            </div>
-            <Link href="/categories" className="text-sm font-medium text-brand-500 hover:underline">
-              View All
-            </Link>
-          </div>
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
+        <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+          <SectionHeader eyebrow="Browse" title="Shop by category" href="/categories" />
+          <div className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0 lg:grid-cols-6">
             {categories.map((cat) => (
               <Link
                 key={cat.slug}
                 href={`/products?category=${cat.slug}`}
-                className="group overflow-hidden rounded-2xl border border-slate-200 bg-white transition-all hover:-translate-y-1 hover:shadow-lg dark:border-slate-800 dark:bg-slate-900"
+                className="group w-36 shrink-0 snap-start overflow-hidden rounded-2xl border border-slate-200 bg-white transition hover:-translate-y-1 hover:border-brand-300 hover:shadow-lg sm:w-auto dark:border-slate-800 dark:bg-slate-900"
               >
                 {cat.image && (
-                  <div className="relative aspect-square overflow-hidden">
+                  <div className="relative aspect-[4/3] overflow-hidden bg-slate-100 dark:bg-slate-800">
                     <Image
                       src={cat.image}
                       alt={cat.name}
                       fill
-                      className="object-cover transition-transform group-hover:scale-110"
-                      sizes="200px"
+                      sizes="(max-width: 640px) 40vw, 16vw"
+                      className="object-cover transition duration-500 group-hover:scale-110"
                     />
                   </div>
                 )}
-                <div className="p-3 text-center">
+                <div className="p-3">
                   <h3 className="text-sm font-semibold text-slate-900 dark:text-white">{cat.name}</h3>
                   <p className="text-xs text-slate-500">{cat._count?.products || 0} products</p>
                 </div>
@@ -204,109 +244,102 @@ export default async function HomePage() {
 
       {/* Featured */}
       {featured.length > 0 && (
-        <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-          <div className="mb-8 flex items-end justify-between">
-            <div>
-              <h2 className="text-2xl font-bold text-slate-900 sm:text-3xl dark:text-white">Featured Products</h2>
-              <p className="mt-1 text-slate-500">Handpicked for you</p>
-            </div>
-            <Link href="/products?featured=true" className="text-sm font-medium text-brand-500 hover:underline">
-              View All
-            </Link>
-          </div>
+        <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+          <SectionHeader eyebrow="Featured" title="Popular right now" href="/products?featured=true" />
           <ProductGrid products={featured} />
         </section>
       )}
 
-      {/* Trending */}
-      {bestSellers.length > 0 && (
-        <section className="bg-slate-950 py-16 text-white">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-              <div>
-                <p className="text-sm font-semibold uppercase tracking-[0.2em] text-brand-300">Trending now</p>
-                <h2 className="mt-2 text-2xl font-bold sm:text-3xl">Customer favorites</h2>
-              </div>
-              <Link href="/products?bestSeller=true" className="text-sm font-medium text-brand-300 hover:underline">
-                Explore trending
-              </Link>
+      {/* Deals */}
+      {deals.length > 0 && (
+        <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+          <div className="overflow-hidden rounded-3xl bg-slate-900 p-5 text-white sm:p-8 dark:ring-1 dark:ring-slate-800">
+            <div className="mb-6">
+              <p className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.18em] text-accent-400">
+                <BadgePercent className="h-4 w-4" />
+                Biggest savings
+              </p>
+              <h2 className="mt-1.5 text-2xl font-bold tracking-tight sm:text-3xl">Deals worth a look</h2>
             </div>
-            <div className="flex snap-x gap-4 overflow-x-auto pb-3 sm:grid sm:grid-cols-2 sm:overflow-visible lg:grid-cols-4">
-              {bestSellers.map((product, index) => (
-                <div key={product.id} className="w-[78vw] shrink-0 snap-start sm:w-auto">
-                  <ProductCard product={product} index={index} />
-                </div>
-              ))}
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              {deals.map((p) => {
+                const off = p.compareAt ? Math.round(((p.compareAt - p.price) / p.compareAt) * 100) : 0;
+                return (
+                  <Link
+                    key={p.id}
+                    href={`/products/${p.slug}`}
+                    className="group flex items-center gap-3 rounded-2xl bg-white/5 p-3 ring-1 ring-white/10 transition hover:bg-white/10"
+                  >
+                    <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-xl bg-white/10">
+                      {p.images[0] && <Image src={p.images[0]} alt={p.name} fill sizes="80px" className="object-cover" />}
+                    </div>
+                    <div className="min-w-0">
+                      <span className="inline-block rounded-md bg-accent-500 px-1.5 py-0.5 text-[11px] font-bold">-{off}%</span>
+                      <p className="mt-1 line-clamp-2 text-sm font-semibold leading-snug">{p.name}</p>
+                      <Price amount={p.price} compareAt={p.compareAt} className="text-sm font-bold text-white" compareClassName="text-xs text-white/50" />
+                    </div>
+                  </Link>
+                );
+              })}
             </div>
           </div>
         </section>
       )}
 
-      {/* Best Sellers */}
+      {/* Best sellers */}
       {bestSellers.length > 0 && (
-        <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-          <div className="mb-8 flex items-end justify-between">
-            <div>
-              <h2 className="text-2xl font-bold text-slate-900 sm:text-3xl dark:text-white">Best Sellers</h2>
-              <p className="mt-1 text-slate-500">Most loved by our customers</p>
-            </div>
-            <Link href="/products?bestSeller=true" className="text-sm font-medium text-brand-500 hover:underline">
-              View All
-            </Link>
+        <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+          <SectionHeader eyebrow="Best sellers" title="Most ordered" href="/products?bestSeller=true" />
+          <div className="-mx-4 flex snap-x gap-4 overflow-x-auto px-4 pb-3 sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0 lg:grid-cols-4">
+            {bestSellers.map((product, index) => (
+              <div key={product.id} className="w-[68vw] shrink-0 snap-start sm:w-auto">
+                <ProductCard product={product} index={index} />
+              </div>
+            ))}
           </div>
-          <ProductGrid products={bestSellers} />
         </section>
       )}
 
       <RecentlyViewedProducts />
 
-      {/* Testimonials */}
-      <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-        <div className="mb-8 max-w-2xl">
-          <p className="text-sm font-semibold uppercase tracking-[0.2em] text-brand-500">Reviews</p>
-          <h2 className="mt-2 text-2xl font-bold text-slate-900 sm:text-3xl dark:text-white">
-            Loved by everyday upgraders
-          </h2>
-        </div>
-        <div className="grid gap-4 md:grid-cols-3">
-          {[
-            ["Alyssa M.", "The site feels premium and checkout was fast. My laptop arrived packed perfectly."],
-            ["Marco D.", "Prices are clear, products are easy to compare, and the mobile experience is smooth."],
-            ["Jenna R.", "The product pages gave me everything I needed before buying my headphones."],
-          ].map(([name, quote]) => (
-            <div key={name} className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-              <div className="mb-4 flex gap-1">
-                {Array.from({ length: 5 }).map((_, i) => (
-                  <Star key={i} className="h-4 w-4 fill-yellow-400 text-yellow-400" />
-                ))}
-              </div>
-              <p className="leading-7 text-slate-600 dark:text-slate-300">&ldquo;{quote}&rdquo;</p>
-              <p className="mt-5 font-semibold text-slate-900 dark:text-white">{name}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* CTA */}
-      <section className="mx-4 mb-16 sm:mx-6 lg:mx-8">
-        <div className="relative mx-auto max-w-7xl overflow-hidden rounded-3xl bg-slate-950 px-8 py-16 text-center shadow-2xl shadow-brand-500/10 sm:px-16">
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(0,180,255,0.35),transparent_30%),radial-gradient(circle_at_bottom_right,rgba(139,92,246,0.35),transparent_32%)]" />
-          <div className="relative">
-          <Mail className="mx-auto mb-5 h-8 w-8 text-brand-300" />
-          <h2 className="mb-4 text-3xl font-bold text-white sm:text-4xl">Get the best tech drops first</h2>
-          <p className="mx-auto mb-8 max-w-md text-white/70">
-            Join thousands of happy customers. Get exclusive deals and early access to new products.
-          </p>
-          <form className="mx-auto flex max-w-lg flex-col gap-3 sm:flex-row">
-            <input
-              type="email"
-              placeholder="Email address"
-              className="min-w-0 flex-1 rounded-2xl border border-white/10 bg-white/10 px-4 py-3 text-white outline-none placeholder:text-white/45 focus:border-brand-300"
-            />
-            <button className="rounded-2xl bg-white px-6 py-3 text-sm font-semibold text-slate-950 transition hover:-translate-y-0.5" type="button">
-              Subscribe
-            </button>
-          </form>
+      {/* Demo */}
+      <section id="try-demo" className="mx-auto max-w-7xl scroll-mt-24 px-4 py-12 sm:px-6 lg:px-8">
+        <div className="grid gap-6 rounded-3xl border border-brand-200 bg-white p-6 shadow-sm sm:p-10 lg:grid-cols-[1.2fr_1fr] lg:items-center dark:border-brand-500/20 dark:bg-slate-900">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-brand-600 dark:text-brand-400">Portfolio demo</p>
+            <h2 className="mt-2 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl dark:text-white">
+              Look around as a shopper or as the store admin
+            </h2>
+            <p className="mt-3 max-w-xl leading-7 text-slate-600 dark:text-slate-300">
+              This is a demo store with sample products, so nothing is charged or shipped. The demo admin sees sample orders and
+              customers only, and its changes are switched off.
+            </p>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
+            <a
+              href="/api/auth/demo?role=shopper"
+              className="flex items-center gap-4 rounded-2xl border border-slate-200 p-4 transition hover:border-brand-400 hover:shadow-md dark:border-slate-700"
+            >
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-600 text-white">
+                <ShoppingBag className="h-5 w-5" />
+              </span>
+              <span>
+                <span className="block font-semibold text-slate-900 dark:text-white">Try as shopper</span>
+                <span className="block text-sm text-slate-500">Cart, checkout and order history</span>
+              </span>
+            </a>
+            <a
+              href="/api/auth/demo?role=admin"
+              className="flex items-center gap-4 rounded-2xl border border-slate-200 p-4 transition hover:border-brand-400 hover:shadow-md dark:border-slate-700"
+            >
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-slate-900 text-white dark:bg-white dark:text-slate-900">
+                <LayoutDashboard className="h-5 w-5" />
+              </span>
+              <span>
+                <span className="block font-semibold text-slate-900 dark:text-white">Try as admin</span>
+                <span className="block text-sm text-slate-500">Dashboard, orders and products, view only</span>
+              </span>
+            </a>
           </div>
         </div>
       </section>

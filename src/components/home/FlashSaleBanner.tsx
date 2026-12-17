@@ -39,7 +39,7 @@ export default function FlashSaleBanner() {
   return (
     <section className="mx-auto max-w-7xl px-4 pt-6 sm:px-6 lg:px-8">
       <div className="relative overflow-hidden rounded-3xl border border-white/20 bg-slate-950 px-5 py-4 text-white shadow-2xl shadow-brand-500/10 sm:px-6">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(0,180,255,0.35),transparent_30%),radial-gradient(circle_at_bottom_right,rgba(139,92,246,0.35),transparent_32%)]" />
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(99,102,241,0.35),transparent_30%),radial-gradient(circle_at_bottom_right,rgba(249,115,22,0.35),transparent_32%)]" />
         <div className="relative flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-3">
             <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white/10">

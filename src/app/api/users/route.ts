@@ -1,11 +1,13 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { requireAdmin } from "@/lib/auth";
+import { requireAdmin, authErrorStatus } from "@/lib/auth";
+import { adminScope } from "@/lib/demo";
 
 export async function GET() {
   try {
-    await requireAdmin();
+    const admin = await requireAdmin();
     const users = await prisma.user.findMany({
+      where: adminScope(admin).users,
       select: {
         id: true,
         email: true,
@@ -20,6 +22,6 @@ export async function GET() {
     return NextResponse.json({ users });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Failed to fetch users";
-    return NextResponse.json({ error: message }, { status: 500 });
+    return NextResponse.json({ error: message }, { status: authErrorStatus(message) });
   }
 }

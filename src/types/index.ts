@@ -46,6 +46,8 @@ export interface User {
   city: string | null;
   zipCode: string | null;
   createdAt: string;
+  /** Public demo account (see /api/auth/demo). */
+  demo?: boolean;
 }
 
 export interface Order {

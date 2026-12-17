@@ -1,13 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { requireAdmin } from "@/lib/auth";
+import { requireAdminWrite, authErrorStatus } from "@/lib/auth";
 
 export async function PUT(
   req: NextRequest,
   { params }: { params: Promise<{ slug: string }> }
 ) {
   try {
-    await requireAdmin();
+    await requireAdminWrite();
     const { slug } = await params;
     const body = await req.json();
 
@@ -23,7 +23,7 @@ export async function PUT(
     return NextResponse.json({ category });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Failed to update category";
-    return NextResponse.json({ error: message }, { status: 500 });
+    return NextResponse.json({ error: message }, { status: authErrorStatus(message) });
   }
 }
 
@@ -32,12 +32,12 @@ export async function DELETE(
   { params }: { params: Promise<{ slug: string }> }
 ) {
   try {
-    await requireAdmin();
+    await requireAdminWrite();
     const { slug } = await params;
     await prisma.category.delete({ where: { slug } });
     return NextResponse.json({ success: true });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Failed to delete category";
-    return NextResponse.json({ error: message }, { status: 500 });
+    return NextResponse.json({ error: message }, { status: authErrorStatus(message) });
   }
 }

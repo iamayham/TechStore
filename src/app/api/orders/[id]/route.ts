@@ -1,13 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { requireAdmin } from "@/lib/auth";
+import { requireAdminWrite, authErrorStatus } from "@/lib/auth";
 
 export async function PATCH(
   req: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    await requireAdmin();
+    await requireAdminWrite();
     const { id } = await params;
     const { status } = await req.json();
 
@@ -19,6 +19,6 @@ export async function PATCH(
     return NextResponse.json({ order });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Failed to update order";
-    return NextResponse.json({ error: message }, { status: 500 });
+    return NextResponse.json({ error: message }, { status: authErrorStatus(message) });
   }
 }

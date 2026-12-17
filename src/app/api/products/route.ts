@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { parseImages, slugify } from "@/lib/utils";
-import { requireAdmin } from "@/lib/auth";
+import { requireAdminWrite, authErrorStatus } from "@/lib/auth";
 import { Prisma } from "@prisma/client";
 
 function serializeProduct(product: {
@@ -84,7 +84,7 @@ export async function GET(req: NextRequest) {
 
 export async function POST(req: NextRequest) {
   try {
-    await requireAdmin();
+    await requireAdminWrite();
     const body = await req.json();
     const slug = body.slug || slugify(body.name);
 
@@ -110,7 +110,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ product: serializeProduct(product) }, { status: 201 });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Failed to create product";
-    const status = message === "Unauthorized" || message === "Forbidden" ? 403 : 500;
+    const status = authErrorStatus(message);
     return NextResponse.json({ error: message }, { status });
   }
 }

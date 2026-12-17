@@ -1,21 +1,24 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { requireAdmin } from "@/lib/auth";
+import { requireAdmin, authErrorStatus } from "@/lib/auth";
+import { adminScope } from "@/lib/demo";
 import { parseImages } from "@/lib/utils";
 import { Prisma } from "@prisma/client";
 
 export async function GET() {
   try {
-    await requireAdmin();
+    const admin = await requireAdmin();
+    const scope = adminScope(admin);
 
     const [totalProducts, totalUsers, totalOrders, revenueResult, recentOrders] =
       await Promise.all([
         prisma.product.count(),
-        prisma.user.count({ where: { role: "USER" } }),
-        prisma.order.count(),
-        prisma.order.aggregate({ _sum: { total: true } }),
+        prisma.user.count({ where: { role: "USER", ...scope.users } }),
+        prisma.order.count({ where: scope.orders }),
+        prisma.order.aggregate({ where: { ...scope.orders, status: { not: "CANCELLED" } }, _sum: { total: true } }),
         prisma.order.findMany({
           take: 5,
+          where: scope.orders,
           orderBy: { createdAt: "desc" },
           include: {
             items: { include: { product: true } },
@@ -57,6 +60,6 @@ export async function GET() {
     });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Failed to fetch stats";
-    return NextResponse.json({ error: message }, { status: 500 });
+    return NextResponse.json({ error: message }, { status: authErrorStatus(message) });
   }
 }

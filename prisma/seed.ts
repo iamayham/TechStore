@@ -54,34 +54,23 @@ const oldSampleProductSlugs = [
 async function main() {
   console.log("Seeding database...");
 
-  const adminPassword = await bcrypt.hash("admin123", 12);
-  const userPassword = await bcrypt.hash("user123", 12);
-
-  await prisma.user.upsert({
-    where: { email: "admin@techstore.com" },
-    update: {},
-    create: {
-      email: "admin@techstore.com",
-      password: adminPassword,
-      name: "Admin User",
-      role: "ADMIN",
-    },
-  });
-
-  await prisma.user.upsert({
-    where: { email: "user@techstore.com" },
-    update: {},
-    create: {
-      email: "user@techstore.com",
-      password: userPassword,
-      name: "John Doe",
-      role: "USER",
-      phone: "+1 555-0123",
-      address: "123 Tech Street",
-      city: "San Francisco",
-      zipCode: "94102",
-    },
-  });
+  // Default logins are no longer created with known passwords. Visitors use the
+  // demo buttons on /login. To create a real admin, set SEED_ADMIN_EMAIL and
+  // SEED_ADMIN_PASSWORD before running the seed.
+  const adminEmail = process.env.SEED_ADMIN_EMAIL?.trim().toLowerCase();
+  const adminPasswordRaw = process.env.SEED_ADMIN_PASSWORD;
+  if (adminEmail && adminPasswordRaw) {
+    await prisma.user.upsert({
+      where: { email: adminEmail },
+      update: { role: "ADMIN" },
+      create: {
+        email: adminEmail,
+        password: await bcrypt.hash(adminPasswordRaw, 12),
+        name: "Store Admin",
+        role: "ADMIN",
+      },
+    });
+  }
 
   for (const cat of categories) {
     await prisma.category.upsert({
@@ -119,10 +108,22 @@ async function main() {
   }
 
   console.log("Seed completed!");
-  console.log("Admin: admin@techstore.com / admin123");
-  console.log("User: user@techstore.com / user123");
 }
 
-main()
-  .catch(console.error)
+const onlyIfEmpty = process.argv.includes("--if-empty");
+
+(onlyIfEmpty
+  ? prisma.product.count().then((count) => {
+      if (count > 0) {
+        console.log(`Seed skipped: ${count} products already in the database.`);
+        return;
+      }
+      return main();
+    })
+  : main()
+)
+  .catch((error) => {
+    console.error(error);
+    process.exitCode = 1;
+  })
   .finally(() => prisma.$disconnect());

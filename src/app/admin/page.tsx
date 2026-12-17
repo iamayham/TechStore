@@ -36,12 +36,12 @@ export default function AdminDashboardPage() {
 
   const cards = [
     { label: "Total Revenue", value: formatPrice(stats.totalRevenue), icon: DollarSign, color: "from-green-500 to-emerald-600" },
-    { label: "Orders", value: stats.totalOrders.toString(), icon: ShoppingBag, color: "from-brand-500 to-accent-700" },
+    { label: "Orders", value: stats.totalOrders.toString(), icon: ShoppingBag, color: "from-brand-600 to-brand-400" },
     { label: "Products", value: stats.totalProducts.toString(), icon: Package, color: "from-blue-500 to-indigo-600" },
     { label: "Customers", value: stats.totalUsers.toString(), icon: Users, color: "from-purple-500 to-pink-600" },
   ];
   const activity = [
-    { label: "Products", value: stats.totalProducts, color: "from-brand-500 to-accent-700" },
+    { label: "Products", value: stats.totalProducts, color: "from-brand-600 to-brand-400" },
     { label: "Customers", value: stats.totalUsers, color: "from-purple-500 to-pink-600" },
     { label: "Orders", value: stats.totalOrders, color: "from-emerald-500 to-teal-600" },
   ];

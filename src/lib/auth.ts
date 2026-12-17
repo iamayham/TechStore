@@ -14,6 +14,8 @@ export interface JWTPayload {
   userId: string;
   email: string;
   role: "USER" | "ADMIN";
+  /** True for the public demo accounts started from /api/auth/demo. */
+  demo?: boolean;
 }
 
 export async function hashPassword(password: string) {
@@ -76,10 +78,24 @@ export async function requireAdmin() {
   return user;
 }
 
+/** Admin actions that change data. The public demo admin can look but not change anything. */
+export async function requireAdminWrite() {
+  const user = await requireAdmin();
+  if (user.demo) throw new Error("Demo admin is read-only");
+  return user;
+}
+
+/** HTTP status for the errors thrown by the require* helpers. */
+export function authErrorStatus(message: string, fallback = 500) {
+  if (message === "Unauthorized") return 401;
+  if (message === "Forbidden" || message.includes("read-only")) return 403;
+  return fallback;
+}
+
 export async function getCurrentUser() {
   const auth = await getAuthUser();
   if (!auth) return null;
-  return prisma.user.findUnique({
+  const user = await prisma.user.findUnique({
     where: { id: auth.userId },
     select: {
       id: true,
@@ -94,4 +110,5 @@ export async function getCurrentUser() {
       createdAt: true,
     },
   });
+  return user ? { ...user, demo: Boolean(auth.demo) } : null;
 }

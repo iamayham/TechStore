@@ -50,7 +50,7 @@ export default function CartDrawer({ open, count, onClose }: CartDrawerProps) {
             </div>
 
             <div className="flex flex-1 flex-col items-center justify-center px-8 text-center">
-              <div className="mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-500 to-accent-700 shadow-lg shadow-brand-500/25">
+              <div className="mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-600 to-brand-400 shadow-lg shadow-brand-500/25">
                 <ShoppingBag className="h-8 w-8 text-white" />
               </div>
               <h3 className="text-lg font-bold text-slate-900 dark:text-white">

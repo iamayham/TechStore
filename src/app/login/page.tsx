@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowLeft, MailCheck, ShieldCheck } from "lucide-react";
+import { ArrowLeft, MailCheck, ShieldCheck, ShoppingBag, LayoutDashboard } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
@@ -28,10 +28,11 @@ function isValidEmail(email: string) {
 }
 
 export default function LoginPage() {
-  const { login, register, verifyOtp, user, loading: authLoading } = useAuth();
+  const { login, register, verifyOtp, startDemo, user, loading: authLoading } = useAuth();
   const router = useRouter();
   const [tab, setTab] = useState<Tab>("login");
   const [loading, setLoading] = useState(false);
+  const [demoLoading, setDemoLoading] = useState<"shopper" | "admin" | null>(null);
   const [verifying, setVerifying] = useState(false);
   const [resending, setResending] = useState(false);
   const [otpState, setOtpState] = useState<OtpState | null>(null);
@@ -88,6 +89,19 @@ export default function LoginPage() {
       toast.error(err instanceof Error ? err.message : "Authentication failed");
     } finally {
       setLoading(false);
+    }
+  };
+
+  const tryDemo = async (role: "shopper" | "admin") => {
+    setDemoLoading(role);
+    try {
+      const demoUser = await startDemo(role);
+      toast.success(role === "admin" ? "Welcome to the demo dashboard" : "Welcome, demo shopper");
+      router.replace(demoUser.role === "ADMIN" ? "/admin" : "/products");
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Demo is unavailable right now");
+    } finally {
+      setDemoLoading(null);
     }
   };
 
@@ -161,7 +175,7 @@ export default function LoginPage() {
 
       <div className="relative grid w-full max-w-4xl overflow-hidden rounded-3xl premium-surface lg:grid-cols-2">
         <div className="relative hidden overflow-hidden bg-slate-950 p-10 text-white lg:flex lg:flex-col lg:justify-between">
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(0,180,255,0.35),transparent_30%),radial-gradient(circle_at_bottom_right,rgba(139,92,246,0.35),transparent_32%)]" />
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(99,102,241,0.35),transparent_30%),radial-gradient(circle_at_bottom_right,rgba(249,115,22,0.35),transparent_32%)]" />
           <div className="relative">
             <Image src="/logo.png" alt="TechStore" width={128} height={128} className="rounded-3xl shadow-2xl shadow-brand-500/20" />
             <h2 className="mt-8 text-3xl font-bold">Secure access for premium shopping</h2>
@@ -231,6 +245,27 @@ export default function LoginPage() {
                     {tab === "login" ? "Send Login Code" : "Create & Verify"}
                   </Button>
                 </form>
+
+                <div className="mt-8">
+                  <div className="flex items-center gap-3 text-xs font-semibold uppercase tracking-wider text-slate-400">
+                    <span className="h-px flex-1 bg-slate-200 dark:bg-slate-800" />
+                    Just looking around?
+                    <span className="h-px flex-1 bg-slate-200 dark:bg-slate-800" />
+                  </div>
+                  <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                    <Button type="button" variant="secondary" onClick={() => tryDemo("shopper")} loading={demoLoading === "shopper"} disabled={demoLoading !== null}>
+                      <ShoppingBag className="h-4 w-4" />
+                      Try as shopper
+                    </Button>
+                    <Button type="button" variant="secondary" onClick={() => tryDemo("admin")} loading={demoLoading === "admin"} disabled={demoLoading !== null}>
+                      <LayoutDashboard className="h-4 w-4" />
+                      Try as admin
+                    </Button>
+                  </div>
+                  <p className="mt-3 text-center text-xs text-slate-500">
+                    No email needed. Demo accounts use sample data only.
+                  </p>
+                </div>
 
                 <p className="mt-6 text-center text-sm text-slate-500">
                   <Link href="/" className="text-brand-500 hover:underline">

@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { slugify } from "@/lib/utils";
-import { requireAdmin } from "@/lib/auth";
+import { requireAdminWrite, authErrorStatus } from "@/lib/auth";
 
 export async function GET() {
   try {
@@ -17,7 +17,7 @@ export async function GET() {
 
 export async function POST(req: NextRequest) {
   try {
-    await requireAdmin();
+    await requireAdminWrite();
     const body = await req.json();
     const slug = body.slug || slugify(body.name);
 
@@ -33,6 +33,6 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ category }, { status: 201 });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Failed to create category";
-    return NextResponse.json({ error: message }, { status: 500 });
+    return NextResponse.json({ error: message }, { status: authErrorStatus(message) });
   }
 }

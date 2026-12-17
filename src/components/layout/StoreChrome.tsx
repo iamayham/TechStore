@@ -16,7 +16,7 @@ export default function StoreChrome({ children }: { children: React.ReactNode })
   return (
     <>
       <Navbar />
-      <main className="min-h-screen pb-24 pt-24 md:pb-0">{children}</main>
+      <main className="min-h-screen pb-24 pt-16 md:pb-0">{children}</main>
       <Footer />
       <MobileBottomNav />
     </>
