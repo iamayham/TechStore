@@ -24,15 +24,20 @@ export function generateOrderNumber() {
   return `TS-${Date.now().toString(36).toUpperCase()}`;
 }
 
+const retiredDemoImage = "https://images.unsplash.com/photo-1695048133142-1a20484d2569?w=800";
+const iphoneDemoImage = "/images/products/iphone-16-pro.webp";
+
 export function parseImages(images: unknown): string[] {
-  if (Array.isArray(images)) return images as string[];
-  if (typeof images === "string") {
+  let values: unknown = images;
+  if (typeof values === "string") {
     try {
-      const parsed = JSON.parse(images);
-      return Array.isArray(parsed) ? parsed : [];
+      values = JSON.parse(values);
     } catch {
       return [];
     }
   }
-  return [];
+  if (!Array.isArray(values)) return [];
+  return values
+    .filter((value): value is string => typeof value === "string" && value.length > 0)
+    .map((value) => value === retiredDemoImage ? iphoneDemoImage : value);
 }
