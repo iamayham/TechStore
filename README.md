@@ -11,9 +11,9 @@ Open the [Vercel demo](https://techstore.ayhamdev.com), then choose a role on th
 
 ## Screenshots
 
-![TechStore storefront on desktop](docs/screenshots/home-desktop.png)
+![TechStore storefront on desktop](docs/screenshots/home-desktop-editorial.webp)
 
-[Dark theme](docs/screenshots/home-dark.png) · [Product detail](docs/screenshots/product-desktop.png) · [Read-only admin dashboard](docs/screenshots/admin-desktop.png)
+[Mobile storefront](docs/screenshots/home-mobile-editorial.webp) · [Dark theme](docs/screenshots/home-dark-editorial.webp) · [Product detail](docs/screenshots/product-desktop-editorial.webp) · [Read-only admin dashboard](docs/screenshots/admin-desktop-editorial.webp)
 
 ## Features
 
