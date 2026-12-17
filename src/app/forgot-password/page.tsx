@@ -32,26 +32,26 @@ export default function ForgotPasswordPage() {
   };
 
   return (
-    <div className="relative mx-auto flex min-h-[calc(100vh-8rem)] max-w-7xl items-center justify-center overflow-hidden px-4 py-12">
-      <div className="pointer-events-none absolute inset-0 tech-grid opacity-70" />
-      <div className="pointer-events-none absolute left-1/2 top-20 h-64 w-64 -translate-x-1/2 rounded-full bg-brand-500/20 blur-3xl" />
+    <div className="relative mx-auto flex min-h-[calc(100vh-8rem)] max-w-7xl items-center justify-center overflow-hidden px-4 py-6 sm:py-10">
 
-      <div className="relative grid w-full max-w-4xl overflow-hidden rounded-3xl premium-surface lg:grid-cols-2">
+
+
+      <div className="relative grid w-full max-w-3xl overflow-hidden rounded-md premium-surface lg:grid-cols-2">
         <div className="relative hidden overflow-hidden bg-slate-950 p-10 text-white lg:flex lg:flex-col lg:justify-between">
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(99,102,241,0.35),transparent_30%),radial-gradient(circle_at_bottom_right,rgba(249,115,22,0.35),transparent_32%)]" />
+
           <div className="relative">
             <h2 className="mt-8 text-3xl font-bold">Recover your account securely</h2>
             <p className="mt-3 max-w-sm leading-7 text-white/70">
               We will send a secure reset link to your email so you can choose a new password.
             </p>
           </div>
-          <div className="relative flex items-center gap-3 rounded-3xl bg-white/10 p-4 backdrop-blur">
+          <div className="relative flex items-center gap-3 rounded-md bg-white/10 p-4 backdrop-blur">
             <Mail className="h-6 w-6 text-brand-300" />
             <p className="text-sm text-white/70">The reset link is one-time use and expires automatically.</p>
           </div>
         </div>
 
-        <div className="p-8 sm:p-10">
+        <div className="p-5 sm:p-8">
           <Link href="/login" className="mb-6 inline-flex items-center gap-2 text-sm font-semibold text-slate-500 transition hover:text-brand-500">
             <ArrowLeft className="h-4 w-4" />
             Back to login

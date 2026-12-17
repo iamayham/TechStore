@@ -56,19 +56,19 @@ export default function ResetPasswordForm({ token }: ResetPasswordFormProps) {
 
   return (
     <div className="relative mx-auto flex min-h-[calc(100vh-8rem)] max-w-7xl items-center justify-center overflow-hidden px-4 py-12">
-      <div className="pointer-events-none absolute inset-0 tech-grid opacity-70" />
-      <div className="pointer-events-none absolute left-1/2 top-20 h-64 w-64 -translate-x-1/2 rounded-full bg-brand-500/20 blur-3xl" />
 
-      <div className="relative grid w-full max-w-4xl overflow-hidden rounded-3xl premium-surface lg:grid-cols-2">
+
+
+      <div className="relative grid w-full max-w-4xl overflow-hidden rounded-md premium-surface lg:grid-cols-2">
         <div className="relative hidden overflow-hidden bg-slate-950 p-10 text-white lg:flex lg:flex-col lg:justify-between">
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(99,102,241,0.35),transparent_30%),radial-gradient(circle_at_bottom_right,rgba(249,115,22,0.35),transparent_32%)]" />
+
           <div className="relative">
             <h2 className="mt-8 text-3xl font-bold">Create a new password</h2>
             <p className="mt-3 max-w-sm leading-7 text-white/70">
               Pick a password you have not used before to keep your account secure.
             </p>
           </div>
-          <div className="relative flex items-center gap-3 rounded-3xl bg-white/10 p-4 backdrop-blur">
+          <div className="relative flex items-center gap-3 rounded-md bg-white/10 p-4 backdrop-blur">
             <Lock className="h-6 w-6 text-brand-300" />
             <p className="text-sm text-white/70">The reset token is verified on the server before your password changes.</p>
           </div>

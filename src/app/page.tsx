@@ -2,12 +2,19 @@ import Link from "next/link";
 import Image from "next/image";
 import {
   ArrowRight,
-  BadgePercent,
+  Boxes,
+  Gamepad2,
+  Headphones,
+  Laptop,
+  Mouse,
+  Smartphone,
+  Watch,
   LayoutDashboard,
   ShoppingBag,
 } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { parseImages } from "@/lib/utils";
+import { isVerifiedProductPhoto, productPhoto } from "@/lib/product-photos";
 import ProductCard from "@/components/products/ProductCard";
 import ProductGrid from "@/components/products/ProductGrid";
 import { Product, Category } from "@/types";
@@ -15,6 +22,20 @@ import RecentlyViewedProducts from "@/components/products/RecentlyViewedProducts
 import Price from "@/components/ui/Price";
 
 export const dynamic = "force-dynamic";
+
+const categoryIcons = {
+  smartphones: Smartphone,
+  laptops: Laptop,
+  audio: Headphones,
+  wearables: Watch,
+  accessories: Mouse,
+  gaming: Gamepad2,
+};
+
+function CategoryIcon({ slug }: { slug: string }) {
+  const Icon = categoryIcons[slug as keyof typeof categoryIcons] ?? Boxes;
+  return <Icon className="size-5 shrink-0 text-brand-600 dark:text-brand-300" aria-hidden="true" />;
+}
 
 async function getHomeData() {
   try {
@@ -43,10 +64,11 @@ async function getHomeData() {
     });
 
     const all = products.map(serialize);
+    const hasPhoto = (p: Product) => Number(isVerifiedProductPhoto(productPhoto(p.slug, p.images[0])));
     const discount = (p: Product) => (p.compareAt ? (p.compareAt - p.price) / p.compareAt : 0);
 
     return {
-      featured: all.filter((p) => p.featured).slice(0, 8),
+      featured: all.filter((p) => p.featured).sort((a, b) => hasPhoto(b) - hasPhoto(a)).slice(0, 8),
       bestSellers: all
         .filter((p) => p.bestSeller)
         .sort((a, b) => b.reviewCount - a.reviewCount)
@@ -55,7 +77,7 @@ async function getHomeData() {
         .filter((p) => discount(p) > 0)
         .sort((a, b) => discount(b) - discount(a))
         .slice(0, 4),
-      heroPicks: all.filter((p) => p.featured && p.images[0]).slice(0, 3),
+      heroProduct: all.find((p) => p.slug === "iphone-16-pro-256gb" && p.featured),
       categories: categories.map(
         (c): Category => ({
           ...c,
@@ -65,7 +87,7 @@ async function getHomeData() {
       ),
     };
   } catch {
-    return { featured: [], bestSellers: [], deals: [], heroPicks: [], categories: [] };
+    return { featured: [], bestSellers: [], deals: [], heroProduct: undefined, categories: [] };
   }
 }
 
@@ -90,129 +112,48 @@ function SectionHeader({ eyebrow, title, href, linkLabel }: { eyebrow: string; t
 }
 
 export default async function HomePage() {
-  const { featured, bestSellers, deals, heroPicks, categories } = await getHomeData();
-  const [mainPick, ...sidePicks] = heroPicks;
+  const { featured, bestSellers, deals, heroProduct, categories } = await getHomeData();
 
   return (
     <>
-      {/* Hero */}
-      <section className="border-b border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-950">
-        <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 pt-8 pb-12 sm:px-6 sm:pt-14 lg:grid-cols-[1.05fr_1fr] lg:gap-14 lg:px-8 lg:pb-20">
-          <div>
-            <h1 className="max-w-xl text-4xl font-bold tracking-tight text-slate-900 sm:text-5xl lg:text-6xl dark:text-white">
-              Phones, laptops and more
-            </h1>
-            <p className="mt-4 max-w-md text-base leading-7 text-slate-600 sm:text-lg dark:text-slate-300">
-              Compare specs and prices across phones, computers, audio and gaming gear.
-            </p>
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-              <Link
-                href="/products"
-                className="inline-flex items-center justify-center gap-2 rounded-lg bg-brand-600 px-6 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-brand-700"
-              >
-                Shop all products
-                <ArrowRight className="h-4 w-4" />
-              </Link>
-              <Link
-                href="#try-demo"
-                className="inline-flex items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-6 py-3.5 text-sm font-semibold text-slate-800 transition-colors hover:border-slate-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
-              >
-                Try the live demo
-              </Link>
+      <section className="shop-masthead">
+        <div className="shop-wrap shop-hero">
+          <div className="shop-intro">
+            <p className="shop-kicker"><span aria-hidden="true" /> The electronics shop</p>
+            <h1>Better tech.<br />Less searching.</h1>
+            <p className="shop-intro-copy">Shop phones, computers, audio and gaming gear. Compare the specs that matter.</p>
+            <div className="shop-intro-actions">
+              <Link href="/products" className="shop-solid">Shop all products <ArrowRight size={16} aria-hidden="true" /></Link>
+              <Link href="#try-demo" className="shop-text-link">Try the demo</Link>
             </div>
           </div>
-
-          {mainPick ? (
-            <div className="grid grid-cols-2 gap-3 sm:gap-4">
-              <Link
-                href={`/products/${mainPick.slug}`}
-                className="group relative col-span-2 overflow-hidden rounded-3xl bg-slate-900 sm:col-span-1 sm:row-span-2"
-              >
-                <div className="relative aspect-[4/3] sm:aspect-auto sm:h-full sm:min-h-[420px]">
-                  <Image
-                    src={mainPick.images[0]}
-                    alt={mainPick.name}
-                    fill
-                    priority
-                    sizes="(max-width: 640px) 100vw, 40vw"
-                    className="object-cover opacity-90 transition duration-500 group-hover:scale-105"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/10 to-transparent" />
-                  <div className="absolute inset-x-0 bottom-0 p-5 text-white">
-                    <p className="text-xs font-semibold uppercase tracking-wider text-brand-200">Top pick</p>
-                    <p className="mt-1 text-lg font-bold leading-snug">{mainPick.name}</p>
-                    <Price
-                      amount={mainPick.price}
-                      compareAt={mainPick.compareAt}
-                      className="mt-1 text-base font-semibold text-white"
-                      compareClassName="text-sm text-white/60"
-                    />
-                  </div>
-                </div>
-              </Link>
-              {sidePicks.map((p) => (
-                <Link
-                  key={p.id}
-                  href={`/products/${p.slug}`}
-                  className="group relative overflow-hidden rounded-3xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900"
-                >
-                  <div className="relative aspect-square">
-                    <Image
-                      src={p.images[0]}
-                      alt={p.name}
-                      fill
-                      sizes="(max-width: 640px) 50vw, 20vw"
-                      className="object-cover transition duration-500 group-hover:scale-105"
-                    />
-                  </div>
-                  <div className="p-3">
-                    <p className="line-clamp-1 text-sm font-semibold text-slate-900 dark:text-white">{p.name}</p>
-                    <Price amount={p.price} className="text-sm font-bold text-brand-600 dark:text-brand-400" />
-                  </div>
-                </Link>
-              ))}
-            </div>
-          ) : (
-            <div className="relative aspect-[4/3] overflow-hidden rounded-3xl">
-              <Image
-                src="https://images.unsplash.com/photo-1498049794561-7780e7231661?w=900"
-                alt="Laptop, phone and headphones on a desk"
-                fill
-                priority
-                sizes="(max-width: 1024px) 100vw, 45vw"
-                className="object-cover"
-              />
-            </div>
+          {heroProduct && (
+            <Link href={`/products/${heroProduct.slug}`} className="shop-showcase" aria-label={`Shop ${heroProduct.name}`}>
+              <div className="shop-showcase-media">
+                <Image src="/images/products/iphone-16-pro.webp" alt="Black titanium iPhone 16 Pro" fill priority sizes="(max-width: 640px) 56vw, (max-width: 1024px) 35vw, 320px" className="object-contain" />
+              </div>
+              <div className="shop-showcase-copy">
+                <p className="shop-showcase-label">Featured phone</p>
+                <p className="shop-showcase-name">{heroProduct.name}</p>
+                <Price amount={heroProduct.price} compareAt={heroProduct.compareAt} className="text-sm font-semibold text-slate-950 dark:text-slate-50" />
+                <span className="shop-showcase-arrow"><ArrowRight size={17} aria-hidden="true" /></span>
+              </div>
+            </Link>
           )}
         </div>
       </section>
 
-      {/* Categories */}
       {categories.length > 0 && (
-        <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-          <SectionHeader eyebrow="Browse" title="Shop by category" href="/categories" />
-          <div className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0 lg:grid-cols-6">
+        <section className="shop-wrap shop-category-band" aria-labelledby="shop-categories">
+          <div className="shop-category-heading">
+            <h2 id="shop-categories">Shop by category</h2>
+            <Link href="/categories" className="shop-text-link">All categories <ArrowRight size={15} aria-hidden="true" /></Link>
+          </div>
+          <div className="shop-category-grid">
             {categories.map((cat) => (
-              <Link
-                key={cat.slug}
-                href={`/products?category=${cat.slug}`}
-                className="group w-36 shrink-0 snap-start overflow-hidden rounded-2xl border border-slate-200 bg-white transition hover:-translate-y-1 hover:border-brand-300 hover:shadow-lg sm:w-auto dark:border-slate-800 dark:bg-slate-900"
-              >
-                {cat.image && (
-                  <div className="relative aspect-[4/3] overflow-hidden bg-slate-100 dark:bg-slate-800">
-                    <Image
-                      src={cat.image}
-                      alt={cat.name}
-                      fill
-                      sizes="(max-width: 640px) 40vw, 16vw"
-                      className="object-cover transition duration-500 group-hover:scale-110"
-                    />
-                  </div>
-                )}
-                <div className="p-3">
-                  <h3 className="text-sm font-semibold text-slate-900 dark:text-white">{cat.name}</h3>
-                  <p className="text-xs text-slate-500">{cat._count?.products || 0} products</p>
-                </div>
+              <Link key={cat.slug} href={`/products?category=${encodeURIComponent(cat.slug)}`} className="shop-category">
+                <CategoryIcon slug={cat.slug} />
+                <span className="min-w-0"><span className="block font-semibold">{cat.name}</span><span className="shop-category-count">{cat._count?.products ?? 0} products</span></span>
               </Link>
             ))}
           </div>
@@ -221,55 +162,26 @@ export default async function HomePage() {
 
       {/* Featured */}
       {featured.length > 0 && (
-        <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-          <SectionHeader eyebrow="Featured" title="Popular right now" href="/products?featured=true" />
+        <section className="shop-wrap shop-shelf">
+          <SectionHeader eyebrow="From the catalog" title="Featured products" href="/products?featured=true" />
           <ProductGrid products={featured} />
         </section>
       )}
 
-      {/* Deals */}
       {deals.length > 0 && (
-        <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-          <div className="overflow-hidden rounded-3xl bg-slate-900 p-5 text-white sm:p-8 dark:ring-1 dark:ring-slate-800">
-            <div className="mb-6">
-              <p className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.18em] text-accent-400">
-                <BadgePercent className="h-4 w-4" />
-                Biggest savings
-              </p>
-              <h2 className="mt-1.5 text-2xl font-bold tracking-tight sm:text-3xl">Deals worth a look</h2>
-            </div>
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-              {deals.map((p) => {
-                const off = p.compareAt ? Math.round(((p.compareAt - p.price) / p.compareAt) * 100) : 0;
-                return (
-                  <Link
-                    key={p.id}
-                    href={`/products/${p.slug}`}
-                    className="group flex items-center gap-3 rounded-2xl bg-white/5 p-3 ring-1 ring-white/10 transition hover:bg-white/10"
-                  >
-                    <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-xl bg-white/10">
-                      {p.images[0] && <Image src={p.images[0]} alt={p.name} fill sizes="80px" className="object-cover" />}
-                    </div>
-                    <div className="min-w-0">
-                      <span className="inline-block rounded-md bg-accent-500 px-1.5 py-0.5 text-[11px] font-bold">-{off}%</span>
-                      <p className="mt-1 line-clamp-2 text-sm font-semibold leading-snug">{p.name}</p>
-                      <Price amount={p.price} compareAt={p.compareAt} className="text-sm font-bold text-white" compareClassName="text-xs text-white/50" />
-                    </div>
-                  </Link>
-                );
-              })}
-            </div>
-          </div>
+        <section className="shop-wrap shop-shelf">
+          <SectionHeader eyebrow="Compare and save" title="Current deals" />
+          <ProductGrid products={deals} />
         </section>
       )}
 
       {/* Best sellers */}
       {bestSellers.length > 0 && (
-        <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-          <SectionHeader eyebrow="Best sellers" title="Most ordered" href="/products?bestSeller=true" />
-          <div className="-mx-4 flex snap-x gap-4 overflow-x-auto px-4 pb-3 sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0 lg:grid-cols-4">
+        <section className="shop-wrap shop-shelf">
+          <SectionHeader eyebrow="Customer picks" title="Best sellers" href="/products?bestSeller=true" />
+          <div className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 lg:grid-cols-4">
             {bestSellers.map((product, index) => (
-              <div key={product.id} className="w-[68vw] shrink-0 snap-start sm:w-auto">
+              <div key={product.id} className="min-w-0">
                 <ProductCard product={product} index={index} />
               </div>
             ))}
@@ -280,12 +192,12 @@ export default async function HomePage() {
       <RecentlyViewedProducts />
 
       {/* Demo */}
-      <section id="try-demo" className="mx-auto max-w-7xl scroll-mt-24 px-4 py-12 sm:px-6 lg:px-8">
-        <div className="grid gap-6 rounded-3xl border border-brand-200 bg-white p-6 shadow-sm sm:p-10 lg:grid-cols-[1.2fr_1fr] lg:items-center dark:border-brand-500/20 dark:bg-slate-900">
+      <section id="try-demo" className="shop-wrap scroll-mt-24 pb-12 pt-7">
+        <div className="grid gap-6 rounded-lg border border-slate-200 bg-white p-5 sm:p-8 lg:grid-cols-[1.2fr_1fr] lg:items-center dark:border-brand-500/20 dark:bg-slate-900">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.18em] text-brand-600 dark:text-brand-400">Portfolio demo</p>
             <h2 className="mt-2 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl dark:text-white">
-              Look around as a shopper or as the store admin
+              Explore the store demo
             </h2>
             <p className="mt-3 max-w-xl leading-7 text-slate-600 dark:text-slate-300">
               This is a demo store with sample products, so nothing is charged or shipped. The demo admin sees sample orders and
@@ -295,9 +207,9 @@ export default async function HomePage() {
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
             <a
               href="/api/auth/demo?role=shopper"
-              className="flex items-center gap-4 rounded-2xl border border-slate-200 p-4 transition hover:border-brand-400 hover:shadow-md dark:border-slate-700"
+              className="flex items-center gap-4 rounded-md border border-slate-200 p-4 transition hover:border-brand-400 dark:border-slate-700"
             >
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-600 text-white">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md bg-brand-600 text-white">
                 <ShoppingBag className="h-5 w-5" />
               </span>
               <span>
@@ -307,9 +219,9 @@ export default async function HomePage() {
             </a>
             <a
               href="/api/auth/demo?role=admin"
-              className="flex items-center gap-4 rounded-2xl border border-slate-200 p-4 transition hover:border-brand-400 hover:shadow-md dark:border-slate-700"
+              className="flex items-center gap-4 rounded-md border border-slate-200 p-4 transition hover:border-brand-400 dark:border-slate-700"
             >
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-slate-900 text-white dark:bg-white dark:text-slate-900">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md bg-slate-900 text-white dark:bg-white dark:text-slate-900">
                 <LayoutDashboard className="h-5 w-5" />
               </span>
               <span>

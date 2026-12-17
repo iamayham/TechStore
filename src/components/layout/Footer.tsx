@@ -26,20 +26,19 @@ const footerLinks = [
 export default function Footer() {
   return (
     <footer className="border-t border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900/60">
-      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
           <div className="lg:col-span-2">
-            <Image src="/logo.png" alt="TechStore" width={361} height={121} className="mb-4 h-10 w-auto" />
+            <Image src="/logo.png" alt="TechStore" width={361} height={121} className="mb-3 h-8 w-auto" />
             <p className="max-w-sm text-sm leading-6 text-slate-600 dark:text-slate-400">
-              TechStore is a portfolio project: a full-stack store built with Next.js, Prisma and MySQL. Products and orders here are
-              sample data, so nothing is charged or shipped.
+              TechStore is an electronics storefront demo. All orders are for testing: no charges or shipping.
             </p>
             <div className="mt-5 flex flex-wrap gap-2">
               <a
                 href="https://github.com/iamayham/TechStore"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-sm font-medium text-slate-700 transition hover:border-brand-400 hover:text-brand-600 dark:border-slate-700 dark:text-slate-300"
+                className="inline-flex items-center gap-2 rounded-md border border-slate-200 px-3 py-2 text-sm font-medium text-slate-700 transition hover:border-brand-400 hover:text-brand-600 dark:border-slate-700 dark:text-slate-300"
               >
                 <Github className="h-4 w-4" />
                 Source code
@@ -48,7 +47,7 @@ export default function Footer() {
                 href="https://ayhamdev.com"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-sm font-medium text-slate-700 transition hover:border-brand-400 hover:text-brand-600 dark:border-slate-700 dark:text-slate-300"
+                className="inline-flex items-center gap-2 rounded-md border border-slate-200 px-3 py-2 text-sm font-medium text-slate-700 transition hover:border-brand-400 hover:text-brand-600 dark:border-slate-700 dark:text-slate-300"
               >
                 <Globe className="h-4 w-4" />
                 ayhamdev.com
@@ -72,8 +71,10 @@ export default function Footer() {
           ))}
         </div>
 
-        <div className="mt-10 flex flex-col gap-2 border-t border-slate-200 pt-6 text-sm text-slate-500 sm:flex-row sm:items-center sm:justify-between dark:border-slate-800">
-          <p>&copy; {new Date().getFullYear()} TechStore demo</p>
+        <div className="mt-7 flex flex-col gap-2 border-t border-slate-200 pt-6 text-sm text-slate-500 sm:flex-row sm:items-center sm:justify-between dark:border-slate-800">
+          <p>&copy; {new Date().getFullYear()} TechStore demo <span aria-hidden="true">·</span>{" "}
+            <a href="/image-credits.txt" className="underline underline-offset-2">Photo credits</a>
+          </p>
           <p>
             Built by{" "}
             <a href="https://ayhamdev.com" target="_blank" rel="noopener noreferrer" className="font-medium text-slate-700 hover:text-brand-600 dark:text-slate-300">

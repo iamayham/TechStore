@@ -139,11 +139,11 @@ async function ProductsContent({ searchParams }: PageProps) {
 export default function ProductsPage(props: PageProps) {
   return (
     <div className="relative mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-64 tech-grid opacity-60" />
-      <div className="relative mb-8">
-        <p className="text-sm font-semibold uppercase tracking-[0.2em] text-brand-500">Premium catalog</p>
-        <h1 className="text-3xl font-bold text-slate-900 dark:text-white">All Products</h1>
-        <p className="mt-1 text-slate-500">Discover our full collection of tech products</p>
+
+      <div className="relative mb-6 border-b border-slate-200 pb-5 dark:border-slate-800">
+        <p className="text-sm font-semibold uppercase tracking-[0.2em] text-brand-500">TechStore catalog</p>
+        <h1 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-white">All products</h1>
+        <p className="mt-1 text-slate-500">Find phones, computers, audio and more.</p>
       </div>
       <Suspense fallback={<ProductGridSkeleton />}>
         <ProductsContent {...props} />

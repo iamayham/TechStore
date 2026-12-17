@@ -23,7 +23,7 @@ export default function CartDrawer({ open, count, onClose }: CartDrawerProps) {
           onClick={onClose}
         >
           <motion.aside
-            className="ml-auto flex h-full w-full max-w-md flex-col border-l border-white/20 bg-white shadow-2xl dark:border-slate-800 dark:bg-slate-950"
+            className="ml-auto flex h-full w-full max-w-md flex-col border-l border-white/20 bg-white dark:border-slate-800 dark:bg-slate-950"
             initial={{ x: "100%" }}
             animate={{ x: 0 }}
             exit={{ x: "100%" }}
@@ -50,7 +50,7 @@ export default function CartDrawer({ open, count, onClose }: CartDrawerProps) {
             </div>
 
             <div className="flex flex-1 flex-col items-center justify-center px-8 text-center">
-              <div className="mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-600 to-brand-400 shadow-lg shadow-brand-500/25">
+              <div className="mb-5 flex h-16 w-16 items-center justify-center rounded-md bg-gradient-to-br from-brand-600 to-brand-400">
                 <ShoppingBag className="h-8 w-8 text-white" />
               </div>
               <h3 className="text-lg font-bold text-slate-900 dark:text-white">
@@ -75,7 +75,7 @@ export default function CartDrawer({ open, count, onClose }: CartDrawerProps) {
             </div>
 
             <div className="border-t border-slate-200 p-5 dark:border-slate-800">
-              <div className="flex items-center gap-3 rounded-2xl bg-slate-50 p-4 text-sm text-slate-600 dark:bg-slate-900 dark:text-slate-300">
+              <div className="flex items-center gap-3 rounded-md bg-slate-50 p-4 text-sm text-slate-600 dark:bg-slate-900 dark:text-slate-300">
                 <Sparkles className="h-5 w-5 shrink-0 text-brand-500" />
                 Free shipping unlocks automatically on eligible orders.
               </div>

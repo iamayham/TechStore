@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { productPhoto } from "@/lib/product-photos";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import { Eye, ShoppingCart, X } from "lucide-react";
@@ -24,7 +25,7 @@ export default function ProductQuickPreview({
 }: ProductQuickPreviewProps) {
   if (!product) return null;
 
-  const image = product.images[0] || "/logo.png";
+  const image = productPhoto(product.slug, product.images[0]);
 
   return (
     <AnimatePresence>
@@ -37,7 +38,7 @@ export default function ProductQuickPreview({
           onClick={onClose}
         >
           <motion.div
-            className="mx-auto mt-10 grid max-h-[calc(100vh-5rem)] w-full max-w-4xl overflow-hidden rounded-3xl bg-white shadow-2xl dark:bg-slate-950 md:grid-cols-[0.95fr_1.05fr]"
+            className="mx-auto mt-10 grid max-h-[calc(100vh-5rem)] w-full max-w-4xl overflow-hidden rounded-md bg-white dark:bg-slate-950 md:grid-cols-[0.95fr_1.05fr]"
             initial={{ opacity: 0, y: 24, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 24, scale: 0.98 }}
@@ -45,7 +46,7 @@ export default function ProductQuickPreview({
             onClick={(event) => event.stopPropagation()}
           >
             <div className="relative min-h-72 bg-slate-100 dark:bg-slate-900">
-              <Image src={image} alt={product.name} fill className="object-cover" sizes="50vw" />
+              <Image src={image} alt={product.name} fill className="object-contain p-3" sizes="50vw" />
             </div>
             <div className="overflow-y-auto p-6 sm:p-8">
               <div className="mb-5 flex items-start justify-between gap-4">

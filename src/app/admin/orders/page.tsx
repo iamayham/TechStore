@@ -60,7 +60,7 @@ export default function AdminOrdersPage() {
       {loading ? (
         <div className="space-y-3">
           {Array.from({ length: 5 }).map((_, i) => (
-            <div key={i} className="h-24 animate-pulse rounded-2xl bg-slate-100 dark:bg-slate-800" />
+            <div key={i} className="h-24 animate-pulse rounded-md bg-slate-100 dark:bg-slate-800" />
           ))}
         </div>
       ) : orders.length === 0 ? (
@@ -70,7 +70,7 @@ export default function AdminOrdersPage() {
           {orders.map((order) => (
             <div
               key={order.id}
-              className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900"
+              className="rounded-md border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900"
             >
               <div className="mb-4 flex flex-wrap items-start justify-between gap-4">
                 <div>

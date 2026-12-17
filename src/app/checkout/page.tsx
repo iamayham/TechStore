@@ -105,13 +105,13 @@ export default function CheckoutPage() {
         ].map(({ icon: Icon, label, state }, index) => (
           <div
             key={label}
-            className={`rounded-3xl border p-4 ${
+            className={`rounded-md border p-4 ${
               index < 2
                 ? "border-brand-500/30 bg-brand-500/10"
                 : "border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900"
             }`}
           >
-            <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-2xl gradient-bg">
+            <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-md gradient-bg">
               <Icon className="h-5 w-5 text-white" />
             </div>
             <p className="font-semibold text-slate-900 dark:text-white">{label}</p>
@@ -122,7 +122,7 @@ export default function CheckoutPage() {
 
       <form onSubmit={handleSubmit} className="grid gap-8 lg:grid-cols-3">
         <div className="space-y-6 lg:col-span-2">
-          <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+          <section className="rounded-md border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
             <h2 className="mb-4 flex items-center gap-2 text-lg font-semibold text-slate-900 dark:text-white">
               <CreditCard className="h-5 w-5 text-brand-500" />
               Shipping Information
@@ -137,7 +137,7 @@ export default function CheckoutPage() {
             </div>
           </section>
 
-          <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+          <section className="rounded-md border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
             <h2 className="mb-4 text-lg font-semibold text-slate-900 dark:text-white">Payment</h2>
             <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50 p-6 text-center dark:border-slate-700 dark:bg-slate-800/50">
               <Lock className="mx-auto mb-2 h-8 w-8 text-slate-400" />
@@ -146,7 +146,7 @@ export default function CheckoutPage() {
           </section>
         </div>
 
-        <div className="h-fit rounded-3xl border border-slate-200 bg-white p-6 shadow-xl shadow-slate-900/5 dark:border-slate-800 dark:bg-slate-900">
+        <div className="h-fit rounded-md border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
           <h2 className="mb-4 text-lg font-semibold">Order Summary</h2>
           <div className="mb-4 max-h-48 space-y-2 overflow-y-auto">
             {items.map((item) => (

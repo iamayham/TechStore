@@ -46,7 +46,7 @@ export default function MobileStickyProductBar({
   };
 
   return (
-    <div className="fixed inset-x-3 bottom-20 z-40 rounded-3xl border border-white/20 bg-white/90 p-3 shadow-2xl shadow-slate-900/15 backdrop-blur-2xl dark:border-slate-800 dark:bg-slate-950/90 md:hidden">
+    <div className="fixed inset-x-3 bottom-20 z-40 rounded-md border border-white/20 bg-white/90 p-3 backdrop-blur-2xl dark:border-slate-800 dark:bg-slate-950/90 md:hidden">
       <div className="flex items-center justify-between gap-3">
         <Price amount={price} compareAt={compareAt} className="text-base font-bold text-slate-900 dark:text-white" />
         <Button size="sm" onClick={add} disabled={stock < 1}>

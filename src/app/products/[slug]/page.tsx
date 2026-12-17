@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { Star, ChevronRight, Package, ShieldCheck, Truck, RotateCcw } from "lucide-react";
+import { Star, ChevronRight, Package, Info } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { parseImages } from "@/lib/utils";
 import ProductPricing from "@/components/products/ProductPricing";
@@ -12,7 +12,7 @@ import ProductViewedTracker from "@/components/products/ProductViewedTracker";
 import ProductOptions from "@/components/products/ProductOptions";
 import MobileStickyProductBar from "@/components/products/MobileStickyProductBar";
 import ProductGrid from "@/components/products/ProductGrid";
-import Badge from "@/components/ui/Badge";
+import { productGallery } from "@/lib/product-photos";
 
 interface PageProps {
   params: Promise<{ slug: string }>;
@@ -96,7 +96,7 @@ export default async function ProductDetailPage({ params }: PageProps) {
         compareAt={product.compareAt}
         stock={product.stock}
       />
-      <nav className="mb-6 flex flex-wrap items-center gap-1 text-sm text-slate-500">
+      <nav aria-label="Breadcrumb" className="mb-6 flex flex-wrap items-center gap-1 text-xs text-slate-600 dark:text-slate-400">
         <Link href="/" className="hover:text-brand-500">Home</Link>
         <ChevronRight className="h-4 w-4" />
         <Link href="/products" className="hover:text-brand-500">Products</Link>
@@ -112,19 +112,14 @@ export default async function ProductDetailPage({ params }: PageProps) {
         <span className="text-slate-900 dark:text-white">{product.name}</span>
       </nav>
 
-      <div className="grid gap-10 lg:grid-cols-2 lg:gap-16">
-        <ProductGallery images={product.images} name={product.name} />
+      <div className="grid gap-5 lg:grid-cols-2 lg:gap-10">
+        <ProductGallery images={productGallery(product.slug, product.images)} name={product.name} />
 
-        <div className="rounded-3xl border border-slate-200/80 bg-white/80 p-5 shadow-xl shadow-slate-900/5 backdrop-blur dark:border-slate-800 dark:bg-slate-900/70 sm:p-8">
-          <div className="mb-3 flex flex-wrap gap-2">
-            {product.featured && <Badge variant="gradient">Featured</Badge>}
-            {product.bestSeller && <Badge variant="success">Best Seller</Badge>}
-            {discount > 0 && <Badge variant="danger">-{discount}%</Badge>}
-          </div>
+        <div className="rounded-md border border-slate-200/80 bg-white p-5 dark:border-slate-800 dark:bg-slate-900/70 sm:p-8">
           {product.category && (
             <p className="mb-2 text-sm font-medium text-brand-500">{product.category.name}</p>
           )}
-          <h1 className="mb-4 text-3xl font-bold text-slate-900 dark:text-white">{product.name}</h1>
+          <h1 className="mb-3 text-2xl font-bold tracking-tight sm:text-4xl text-slate-900 dark:text-white">{product.name}</h1>
           <div className="mb-4 flex items-center gap-2">
             <div className="flex items-center gap-1">
               {Array.from({ length: 5 }).map((_, i) => (
@@ -139,6 +134,7 @@ export default async function ProductDetailPage({ params }: PageProps) {
             </span>
           </div>
           <ProductPricing price={product.price} compareAt={product.compareAt} />
+          {discount > 0 && <p className="mb-3 text-xs font-semibold text-rose-700 dark:text-rose-300">{discount}% below the listed price</p>}
           <p className="mb-6 leading-relaxed text-slate-600 dark:text-slate-400">{product.description}</p>
           <ProductOptions />
           <div className="mb-6 flex items-center gap-2 text-sm">
@@ -151,26 +147,16 @@ export default async function ProductDetailPage({ params }: PageProps) {
             <ProductAddToCart productId={product.id} stock={product.stock} />
             <ProductWishlistButton productId={product.id} />
           </div>
-          <div className="mt-8 grid gap-3 sm:grid-cols-3">
-            {[
-              { icon: Truck, label: "Fast delivery", text: "Tracked shipping" },
-              { icon: ShieldCheck, label: "Secure checkout", text: "Encrypted payments" },
-              { icon: RotateCcw, label: "Easy returns", text: "7-day support" },
-            ].map(({ icon: Icon, label, text }) => (
-              <div key={label} className="rounded-2xl bg-slate-50 p-4 dark:bg-slate-950/60">
-                <Icon className="mb-2 h-5 w-5 text-brand-500" />
-                <p className="text-sm font-semibold text-slate-900 dark:text-white">{label}</p>
-                <p className="text-xs text-slate-500">{text}</p>
-              </div>
-            ))}
-          </div>
+          <p className="mt-6 flex items-center gap-2 border-t border-slate-200 pt-4 text-xs text-slate-600 dark:border-slate-700 dark:text-slate-300">
+            <Info className="size-4 shrink-0" aria-hidden="true" /> Demo storefront. No payments are collected or orders shipped.
+          </p>
         </div>
       </div>
 
       {product.specs && Object.keys(product.specs).length > 0 && (
         <section className="mt-16">
           <h2 className="mb-6 text-2xl font-bold text-slate-900 dark:text-white">Specifications</h2>
-          <div className="overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800">
+          <div className="overflow-hidden rounded-md border border-slate-200 dark:border-slate-800">
             <table className="w-full text-sm">
               <tbody>
                 {Object.entries(product.specs).map(([key, value], i) => (
@@ -204,7 +190,7 @@ export default async function ProductDetailPage({ params }: PageProps) {
             ["Power user", "Fast, polished, and exactly what I expected from a high-end tech store."],
             ["Gift shopper", "Great packaging and clear product details made the purchase easy."],
           ].map(([name, quote]) => (
-            <div key={name} className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+            <div key={name} className="rounded-md border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
               <div className="mb-3 flex gap-1">
                 {Array.from({ length: 5 }).map((_, i) => (
                   <Star key={i} className="h-4 w-4 fill-yellow-400 text-yellow-400" />

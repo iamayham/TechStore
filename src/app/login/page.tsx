@@ -169,27 +169,27 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="relative mx-auto flex min-h-[calc(100vh-8rem)] max-w-7xl items-center justify-center overflow-hidden px-4 py-12">
-      <div className="pointer-events-none absolute inset-0 tech-grid opacity-70" />
-      <div className="pointer-events-none absolute left-1/2 top-20 h-64 w-64 -translate-x-1/2 rounded-full bg-brand-500/20 blur-3xl" />
+    <div className="relative mx-auto flex min-h-[calc(100vh-8rem)] max-w-7xl items-center justify-center overflow-hidden px-4 py-6 sm:py-10">
 
-      <div className="relative grid w-full max-w-4xl overflow-hidden rounded-3xl premium-surface lg:grid-cols-2">
+
+
+      <div className="relative grid w-full max-w-3xl overflow-hidden rounded-md premium-surface lg:grid-cols-2">
         <div className="relative hidden overflow-hidden bg-slate-950 p-10 text-white lg:flex lg:flex-col lg:justify-between">
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(99,102,241,0.35),transparent_30%),radial-gradient(circle_at_bottom_right,rgba(249,115,22,0.35),transparent_32%)]" />
+
           <div className="relative">
-            <Image src="/logo.png" alt="TechStore" width={361} height={121} className="h-16 w-auto rounded-2xl bg-white px-4 py-2" />
-            <h2 className="mt-8 text-3xl font-bold">Secure access for premium shopping</h2>
+            <Image src="/logo.png" alt="TechStore" width={361} height={121} className="h-16 w-auto rounded-md bg-white px-4 py-2" />
+            <h2 className="mt-8 text-3xl font-bold">Your TechStore account</h2>
             <p className="mt-3 max-w-sm leading-7 text-white/70">
               Every signup and login is protected with a time-limited email verification code.
             </p>
           </div>
-          <div className="relative flex items-center gap-3 rounded-3xl bg-white/10 p-4 backdrop-blur">
+          <div className="relative flex items-center gap-3 rounded-md bg-white/10 p-4 backdrop-blur">
             <ShieldCheck className="h-6 w-6 text-brand-300" />
             <p className="text-sm text-white/70">Secure sign-in and account recovery are built in.</p>
           </div>
         </div>
 
-        <div className="p-8 sm:p-10">
+        <div className="p-5 sm:p-8">
           <AnimatePresence mode="wait">
             {!otpState ? (
               <motion.div
@@ -201,7 +201,7 @@ export default function LoginPage() {
                 <div className="mb-6 flex justify-center lg:hidden">
                   <Image src="/logo.png" alt="TechStore" width={361} height={121} className="h-12 w-auto" />
                 </div>
-                <div className="mb-8 flex rounded-2xl bg-slate-100 p-1 dark:bg-slate-800">
+                <div className="mb-8 flex rounded-md bg-slate-100 p-1 dark:bg-slate-800">
                   {(["login", "register"] as Tab[]).map((t) => (
                     <button
                       key={t}
@@ -288,7 +288,7 @@ export default function LoginPage() {
                   <ArrowLeft className="h-4 w-4" />
                   Back
                 </button>
-                <div className="mb-6 flex h-14 w-14 items-center justify-center rounded-2xl gradient-bg shadow-lg shadow-brand-500/25">
+                <div className="mb-6 flex h-14 w-14 items-center justify-center rounded-md gradient-bg">
                   <MailCheck className="h-7 w-7 text-white" />
                 </div>
                 <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Check your email</h1>
@@ -315,7 +315,7 @@ export default function LoginPage() {
                         }}
                         inputMode="numeric"
                         maxLength={1}
-                        className="h-12 rounded-2xl border border-slate-200 bg-white text-center text-xl font-bold shadow-sm outline-none transition focus:border-brand-500 focus:ring-4 focus:ring-brand-500/15 dark:border-slate-700 dark:bg-slate-900 sm:h-14"
+                        className="h-12 rounded-md border border-slate-200 bg-white text-center text-xl font-bold outline-none transition focus:border-brand-500 focus:ring-4 focus:ring-brand-500/15 dark:border-slate-700 dark:bg-slate-900 sm:h-14"
                       />
                     ))}
                   </div>
@@ -325,7 +325,7 @@ export default function LoginPage() {
                   </Button>
                 </form>
 
-                <div className="mt-6 flex flex-col items-center justify-between gap-3 rounded-2xl bg-slate-50 p-4 text-sm dark:bg-slate-900 sm:flex-row">
+                <div className="mt-6 flex flex-col items-center justify-between gap-3 rounded-md bg-slate-50 p-4 text-sm dark:bg-slate-900 sm:flex-row">
                   <span className="text-slate-500">Didn&apos;t receive the code?</span>
                   <button
                     type="button"

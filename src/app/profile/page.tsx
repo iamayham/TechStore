@@ -99,7 +99,7 @@ export default function ProfilePage() {
       </div>
 
       <div className="grid gap-8 lg:grid-cols-3">
-        <form onSubmit={handleSave} className="space-y-4 rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900 lg:col-span-1">
+        <form onSubmit={handleSave} className="space-y-4 rounded-md border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900 lg:col-span-1">
           <h2 className="mb-4 flex items-center gap-2 font-semibold text-slate-900 dark:text-white">
             <UserIcon className="h-5 w-5 text-brand-500" />
             Account Details
@@ -124,7 +124,7 @@ export default function ProfilePage() {
             Order History
           </h2>
           {orders.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-slate-200 py-12 text-center dark:border-slate-800">
+            <div className="rounded-md border border-dashed border-slate-200 py-12 text-center dark:border-slate-800">
               <p className="text-slate-500">No orders yet</p>
             </div>
           ) : (
@@ -132,7 +132,7 @@ export default function ProfilePage() {
               {orders.map((order) => (
                 <div
                   key={order.id}
-                  className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900"
+                  className="rounded-md border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900"
                 >
                   <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                     <div>

@@ -17,15 +17,15 @@ export default function ProductGallery({ images, name }: ProductGalleryProps) {
   return (
     <div className="space-y-4">
       <motion.div
-        className="relative aspect-square overflow-hidden rounded-3xl border border-slate-200 bg-slate-50 shadow-xl shadow-slate-900/5 dark:border-slate-800 dark:bg-slate-800"
+        className="relative aspect-[5/4] max-h-[510px] overflow-hidden rounded-md border border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-800"
         initial={{ opacity: 0, y: 18 }}
         animate={{ opacity: 1, y: 0 }}
       >
         <Image
           src={gallery[selected]}
-          alt={name}
+          alt={gallery[selected].endsWith("product-photo-unavailable.svg") ? "Product photo unavailable" : name}
           fill
-          className="object-cover transition-transform duration-700 hover:scale-110"
+          className="object-contain p-4 sm:p-8"
           sizes="(max-width: 1024px) 100vw, 50vw"
           priority
         />
@@ -37,6 +37,7 @@ export default function ProductGallery({ images, name }: ProductGalleryProps) {
               key={img + i}
               type="button"
               onClick={() => setSelected(i)}
+              aria-pressed={selected === i}
               className={cn(
                 "relative h-20 w-20 shrink-0 overflow-hidden rounded-xl border-2 transition-all",
                 selected === i
@@ -44,7 +45,7 @@ export default function ProductGallery({ images, name }: ProductGalleryProps) {
                   : "border-slate-200 opacity-70 hover:opacity-100 dark:border-slate-700"
               )}
             >
-              <Image src={img} alt={`${name} ${i + 1}`} fill className="object-cover" sizes="80px" />
+              <Image src={img} alt={`${name} ${i + 1}`} fill className="object-contain p-1" sizes="80px" />
             </button>
           ))}
         </div>

@@ -43,7 +43,7 @@ export default function SearchDrawer({ open, onClose }: SearchDrawerProps) {
           onClick={onClose}
         >
           <motion.div
-            className="mx-auto mt-4 w-[calc(100%-2rem)] max-w-2xl overflow-hidden rounded-3xl border border-white/20 bg-white shadow-2xl dark:border-slate-800 dark:bg-slate-950 sm:mt-10"
+            className="mx-auto mt-4 w-[calc(100%-2rem)] max-w-2xl overflow-hidden rounded-md border border-white/20 bg-white dark:border-slate-800 dark:bg-slate-950 sm:mt-10"
             initial={{ opacity: 0, y: -18, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -18, scale: 0.98 }}
@@ -65,7 +65,7 @@ export default function SearchDrawer({ open, onClose }: SearchDrawerProps) {
               </button>
             </div>
             <form onSubmit={submit} className="p-5">
-              <div className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 dark:border-slate-800 dark:bg-slate-900">
+              <div className="flex items-center gap-3 rounded-md border border-slate-200 bg-slate-50 px-4 py-3 dark:border-slate-800 dark:bg-slate-900">
                 <Search className="h-5 w-5 text-slate-400" />
                 <input
                   ref={inputRef}

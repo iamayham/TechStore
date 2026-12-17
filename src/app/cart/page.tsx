@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
+import { productPhoto } from "@/lib/product-photos";
 import Link from "next/link";
 import { Minus, Plus, Trash2, ShoppingBag, ArrowRight } from "lucide-react";
 import { useCart } from "@/hooks/useCart";
@@ -61,7 +62,7 @@ export default function CartPage() {
       <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
         <div className="animate-pulse space-y-4">
           {Array.from({ length: 3 }).map((_, i) => (
-            <div key={i} className="h-28 rounded-2xl bg-slate-100 dark:bg-slate-800" />
+            <div key={i} className="h-28 rounded-md bg-slate-100 dark:bg-slate-800" />
           ))}
         </div>
       </div>
@@ -96,7 +97,7 @@ export default function CartPage() {
             ? guestItems.map((item) => (
                 <CartRow
                   key={item.productId}
-                  image={item.product.images[0] || "/logo.png"}
+                  image={productPhoto(item.product.slug, item.product.images[0])}
                   name={item.product.name}
                   slug={item.product.slug}
                   price={item.product.price}
@@ -109,7 +110,7 @@ export default function CartPage() {
             : items.map((item) => (
                 <CartRow
                   key={item.id}
-                  image={item.product.images[0] || "/logo.png"}
+                  image={productPhoto(item.product.slug, item.product.images[0])}
                   name={item.product.name}
                   slug={item.product.slug}
                   price={item.product.price}
@@ -121,7 +122,7 @@ export default function CartPage() {
               ))}
         </div>
 
-        <div className="h-fit rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
+        <div className="h-fit rounded-md border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
           <h2 className="mb-4 text-lg font-semibold text-slate-900 dark:text-white">Order Summary</h2>
           <div className="space-y-3 border-b border-slate-200 pb-4 dark:border-slate-700">
             <div className="flex justify-between text-sm">
@@ -183,9 +184,9 @@ function CartRow({
   const { formatPrice } = useCurrency();
 
   return (
-    <div className="flex gap-4 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
-      <Link href={`/products/${slug}`} className="relative h-24 w-24 shrink-0 overflow-hidden rounded-xl bg-slate-50 dark:bg-slate-800">
-        <Image src={image} alt={name} fill className="object-cover" sizes="96px" />
+    <div className="flex gap-2.5 rounded-md sm:gap-4 border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
+      <Link href={`/products/${slug}`} className="relative size-16 shrink-0 sm:size-24 overflow-hidden rounded-xl bg-slate-50 dark:bg-slate-800">
+        <Image src={image} alt={name} fill className="object-contain p-1" sizes="96px" />
       </Link>
       <div className="flex min-w-0 flex-1 flex-col justify-between">
         <div className="flex items-start justify-between gap-2">
@@ -196,13 +197,13 @@ function CartRow({
             <Trash2 className="h-4 w-4" />
           </button>
         </div>
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-1">
           <div className="flex items-center rounded-lg border border-slate-200 dark:border-slate-700">
-            <button type="button" onClick={onDecrease} className="flex h-8 w-8 items-center justify-center hover:text-brand-500">
+            <button type="button" onClick={onDecrease} aria-label="Decrease quantity" className="flex h-8 w-8 items-center justify-center hover:text-brand-500">
               <Minus className="h-3.5 w-3.5" />
             </button>
             <span className="w-8 text-center text-sm font-medium">{quantity}</span>
-            <button type="button" onClick={onIncrease} className="flex h-8 w-8 items-center justify-center hover:text-brand-500">
+            <button type="button" onClick={onIncrease} aria-label="Increase quantity" className="flex h-8 w-8 items-center justify-center hover:text-brand-500">
               <Plus className="h-3.5 w-3.5" />
             </button>
           </div>

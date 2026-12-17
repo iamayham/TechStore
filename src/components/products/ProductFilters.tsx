@@ -62,12 +62,12 @@ export default function ProductFilters({ categories }: ProductFiltersProps) {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search products..."
-            className="w-full rounded-2xl border border-slate-200 bg-white py-3 pr-4 pl-11 text-sm shadow-sm transition focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 dark:border-slate-700 dark:bg-slate-900 dark:text-white"
+            className="w-full rounded-md border border-slate-200 bg-white py-3 pr-4 pl-11 text-sm transition focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 dark:border-slate-700 dark:bg-slate-900 dark:text-white"
           />
         </form>
         <button
           onClick={() => setShowFilters(!showFilters)}
-          className="flex items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold shadow-sm sm:hidden dark:border-slate-700 dark:bg-slate-900"
+          className="flex items-center justify-center gap-2 rounded-md border border-slate-200 bg-white px-4 py-3 text-sm font-semibold sm:hidden dark:border-slate-700 dark:bg-slate-900"
         >
           <SlidersHorizontal className="h-4 w-4" />
           Filters
@@ -75,7 +75,7 @@ export default function ProductFilters({ categories }: ProductFiltersProps) {
         <select
           value={searchParams.get("sort") || "newest"}
           onChange={(e) => updateParams("sort", e.target.value)}
-          className="rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm shadow-sm transition dark:border-slate-700 dark:bg-slate-900 dark:text-white"
+          className="rounded-md border border-slate-200 bg-white px-4 py-3 text-sm transition dark:border-slate-700 dark:bg-slate-900 dark:text-white"
         >
           <option value="newest">Newest</option>
           <option value="price-asc">Price: Low to High</option>
@@ -90,7 +90,7 @@ export default function ProductFilters({ categories }: ProductFiltersProps) {
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             className={cn(
-              "rounded-3xl premium-surface p-4",
+              "rounded-md premium-surface p-4",
               !showFilters && "hidden sm:block"
             )}
           >
@@ -115,7 +115,7 @@ export default function ProductFilters({ categories }: ProductFiltersProps) {
                 value={minPrice}
                 onChange={(e) => setMinPrice(e.target.value)}
                 placeholder="Min price"
-                className="rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm dark:border-slate-700 dark:bg-slate-900"
+                className="rounded-md border border-slate-200 bg-white px-4 py-3 text-sm dark:border-slate-700 dark:bg-slate-900"
               />
               <input
                 type="number"
@@ -123,12 +123,12 @@ export default function ProductFilters({ categories }: ProductFiltersProps) {
                 value={maxPrice}
                 onChange={(e) => setMaxPrice(e.target.value)}
                 placeholder="Max price"
-                className="rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm dark:border-slate-700 dark:bg-slate-900"
+                className="rounded-md border border-slate-200 bg-white px-4 py-3 text-sm dark:border-slate-700 dark:bg-slate-900"
               />
               <button
                 type="button"
                 onClick={applyPrice}
-                className="rounded-2xl gradient-bg px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-brand-500/20 transition hover:-translate-y-0.5"
+                className="rounded-md gradient-bg px-5 py-3 text-sm font-semibold text-white transition"
               >
                 Apply
               </button>

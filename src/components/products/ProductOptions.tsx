@@ -21,7 +21,7 @@ export default function ProductOptions() {
               type="button"
               onClick={() => setSelectedColor(color)}
               className={cn(
-                "rounded-full border px-4 py-2 text-sm font-semibold transition hover:-translate-y-0.5",
+                "rounded-full border px-4 py-2 text-sm font-semibold transition",
                 selectedColor === color
                   ? "border-brand-500 bg-brand-500/10 text-brand-600 dark:text-brand-300"
                   : "border-slate-200 text-slate-600 dark:border-slate-700 dark:text-slate-300"
@@ -41,7 +41,7 @@ export default function ProductOptions() {
               type="button"
               onClick={() => setSelectedStorage(size)}
               className={cn(
-                "rounded-2xl border px-3 py-3 text-sm font-semibold transition hover:-translate-y-0.5",
+                "rounded-md border px-3 py-3 text-sm font-semibold transition",
                 selectedStorage === size
                   ? "border-brand-500 bg-brand-500/10 text-brand-600 dark:text-brand-300"
                   : "border-slate-200 text-slate-600 dark:border-slate-700 dark:text-slate-300"

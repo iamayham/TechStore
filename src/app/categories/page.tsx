@@ -39,28 +39,28 @@ export default async function CategoriesPage() {
 
   return (
     <div className="relative mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-72 tech-grid opacity-60" />
-      <div className="relative mb-10 text-center">
-        <p className="text-sm font-semibold uppercase tracking-[0.2em] text-brand-500">Collections</p>
+
+      <div className="mb-7 border-b border-slate-200 pb-5 dark:border-slate-800">
+        <p className="text-sm font-semibold uppercase tracking-[0.2em] text-brand-500">Browse the catalog</p>
         <h1 className="text-3xl font-bold text-slate-900 sm:text-4xl dark:text-white">
-          Shop by <span className="gradient-text">Category</span>
+          Shop by category
         </h1>
-        <p className="mt-2 text-slate-500">Explore our curated collections of premium tech</p>
+        <p className="mt-2 text-slate-500">Find the right section for what you’re shopping for.</p>
       </div>
 
       {categories.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-slate-200 py-16 text-center dark:border-slate-800">
+        <div className="rounded-md border border-dashed border-slate-200 py-16 text-center dark:border-slate-800">
           <p className="text-slate-500">No categories available yet.</p>
         </div>
       ) : (
-        <div className="relative grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="relative grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3">
           {categories.map((cat) => {
             const Icon = categoryIcons[cat.slug as keyof typeof categoryIcons] || Boxes;
             return (
             <Link
               key={cat.slug}
               href={`/products?category=${cat.slug}`}
-              className="group overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm transition-all duration-300 hover:-translate-y-2 hover:rotate-[0.4deg] hover:shadow-2xl hover:shadow-brand-500/10 dark:border-slate-800 dark:bg-slate-900"
+              className="group overflow-hidden rounded-md border border-slate-200 bg-white transition-all duration-300 hover:border-brand-400 hover:shadow-brand-500/10 dark:border-slate-800 dark:bg-slate-900"
             >
               <div className="relative aspect-[16/10] overflow-hidden bg-slate-100 dark:bg-slate-800">
                 {cat.image ? (
@@ -76,18 +76,16 @@ export default async function CategoriesPage() {
                     <span className="text-4xl font-bold text-white">{cat.name[0]}</span>
                   </div>
                 )}
-                <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent" />
-                <div className="absolute right-4 top-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-white/15 text-white shadow-lg backdrop-blur transition group-hover:scale-110">
-                  <Icon className="h-6 w-6" />
+              </div>
+              <div className="flex items-start gap-2 px-3 pt-3 sm:px-4">
+                <Icon className="mt-0.5 size-4 shrink-0 text-brand-600 dark:text-brand-300" aria-hidden="true" />
+                <div className="min-w-0">
+                  <h2 className="text-sm font-semibold sm:text-base">{cat.name}</h2>
+                  <p className="text-xs text-slate-600 dark:text-slate-400">{cat._count?.products ?? 0} products</p>
                 </div>
-                <div className="absolute bottom-4 left-4 right-4">
-                  <h2 className="text-xl font-bold text-white">{cat.name}</h2>
-                  <p className="text-sm text-white/80">{cat._count?.products || 0} products</p>
-                </div>
-                <div className="absolute inset-x-0 bottom-0 h-1 origin-left scale-x-0 gradient-bg transition-transform duration-300 group-hover:scale-x-100" />
               </div>
               {cat.description && (
-                <p className="line-clamp-2 p-4 text-sm text-slate-600 dark:text-slate-400">{cat.description}</p>
+                <p className="line-clamp-2 px-3 pb-3 pt-2 sm:px-4 text-sm text-slate-600 dark:text-slate-400">{cat.description}</p>
               )}
             </Link>
           )})}

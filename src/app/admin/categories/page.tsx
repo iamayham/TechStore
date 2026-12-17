@@ -106,7 +106,7 @@ export default function AdminCategoriesPage() {
       {loading ? (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {Array.from({ length: 6 }).map((_, i) => (
-            <div key={i} className="h-32 animate-pulse rounded-2xl bg-slate-100 dark:bg-slate-800" />
+            <div key={i} className="h-32 animate-pulse rounded-md bg-slate-100 dark:bg-slate-800" />
           ))}
         </div>
       ) : (
@@ -114,7 +114,7 @@ export default function AdminCategoriesPage() {
           {categories.map((cat) => (
             <div
               key={cat.id}
-              className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900"
+              className="rounded-md border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900"
             >
               <div className="mb-3 flex items-start justify-between">
                 <div>
@@ -140,7 +140,7 @@ export default function AdminCategoriesPage() {
 
       {modalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="w-full max-w-md rounded-2xl bg-white p-6 dark:bg-slate-900">
+          <div className="w-full max-w-md rounded-md bg-white p-6 dark:bg-slate-900">
             <div className="mb-4 flex items-center justify-between">
               <h2 className="text-lg font-bold">{editing ? "Edit Category" : "New Category"}</h2>
               <button type="button" onClick={() => setModalOpen(false)} className="text-slate-400">
