@@ -4,7 +4,7 @@ TechStore is a full-stack electronics storefront built as a portfolio project. B
 
 ## Try the demo
 
-Open the [Vercel demo](https://tech-store-ayham-kalsams-projects.vercel.app) (Vercel project access required for now), then choose a role on the home page or the sign-in page:
+Open the [Vercel demo](https://tech-store-ayham-kalsams-projects.vercel.app), then choose a role on the home page or the sign-in page:
 
 - **Try as shopper:** browse the catalog and try the cart, demo checkout, and order history.
 - **Try as admin:** view the dashboard, catalog, and sample orders. The admin demo cannot save changes and sees only demo customers and orders.
