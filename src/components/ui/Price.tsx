@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
 import { useCurrency } from "@/hooks/useCurrency";
-import { formatCurrency, type CurrencyCode } from "@/lib/currency";
+import { DEFAULT_CURRENCY, formatCurrency } from "@/lib/currency";
 
 interface PriceProps {
   amount: number;
@@ -19,7 +19,7 @@ export default function Price({ amount, className, compareAt, compareClassName }
   useEffect(() => setMounted(true), []);
 
   const format = (value: number) =>
-    mounted ? formatPrice(value) : formatCurrency(value, "USD" as CurrencyCode);
+    mounted ? formatPrice(value) : formatCurrency(value, DEFAULT_CURRENCY);
 
   if (compareAt != null && compareAt > amount) {
     return (

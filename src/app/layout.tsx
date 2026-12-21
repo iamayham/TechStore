@@ -16,7 +16,7 @@ export const metadata: Metadata = {
     template: "%s | TechStore",
   },
   description:
-    "Shop the latest tech products and gadgets at TechStore. Premium smartphones, laptops, audio, wearables, and more with fast shipping.",
+    "Shop the latest tech products and gadgets at TechStore. A demo electronics store: smartphones, laptops, audio, wearables and more. Orders are for testing only.",
   keywords: ["tech", "electronics", "gadgets", "smartphones", "laptops", "ecommerce"],
   openGraph: {
     title: "TechStore - Premium Tech Products & Gadgets",

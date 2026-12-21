@@ -35,6 +35,9 @@ export const CURRENCIES: Record<CurrencyCode, CurrencyConfig> = {
   },
 };
 
+/** Shown before a visitor picks a currency, on the server too, so the label and prices always match. */
+export const DEFAULT_CURRENCY: CurrencyCode = "PHP";
+
 export const CURRENCY_CODES = Object.keys(CURRENCIES) as CurrencyCode[];
 
 export function isCurrencyCode(value: string): value is CurrencyCode {
