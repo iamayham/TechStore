@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { verifyPassword } from "@/lib/auth";
 import { createAndSendOtp, isValidEmail, normalizeEmail } from "@/lib/otp";
+import { clientIp, loginLockMessage, recordLoginAttempt } from "@/lib/login-throttle";
 
 export async function POST(req: NextRequest) {
   try {
@@ -15,10 +16,18 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Enter a valid email address" }, { status: 400 });
     }
 
+    const ip = clientIp(req);
+    const locked = await loginLockMessage(normalizedEmail, ip);
+    if (locked) {
+      return NextResponse.json({ error: locked }, { status: 429 });
+    }
+
     const user = await prisma.user.findUnique({ where: { email: normalizedEmail } });
-    if (!user || !(await verifyPassword(password, user.password))) {
+    if (!user || !(await verifyPassword(String(password), user.password))) {
+      await recordLoginAttempt(normalizedEmail, ip, false);
       return NextResponse.json({ error: "Invalid email or password" }, { status: 401 });
     }
+    await recordLoginAttempt(normalizedEmail, ip, true);
 
     const otp = await createAndSendOtp({
       email: user.email,

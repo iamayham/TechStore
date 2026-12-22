@@ -3,6 +3,11 @@ import { cookies } from "next/headers";
 import bcrypt from "bcryptjs";
 import { prisma } from "./prisma";
 
+if (process.env.NODE_ENV === "production" && !process.env.JWT_SECRET && process.env.NEXT_PHASE !== "phase-production-build") {
+  // Never sign real logins with the public fallback key.
+  throw new Error("JWT_SECRET is not set");
+}
+
 const JWT_SECRET = new TextEncoder().encode(
   process.env.JWT_SECRET || "techstore-dev-secret-change-me"
 );

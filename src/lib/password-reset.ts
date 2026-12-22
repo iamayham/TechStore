@@ -3,7 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { isValidEmail, normalizeEmail } from "@/lib/otp";
 import { sendPasswordResetEmail } from "@/lib/email";
 
-const RESET_TOKEN_EXPIRY_MINUTES = 30;
+const RESET_TOKEN_EXPIRY_MINUTES = 15;
 
 export function hashPasswordResetToken(token: string) {
   return crypto.createHash("sha256").update(token).digest("hex");
